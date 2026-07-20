@@ -1,0 +1,530 @@
+[
+  {
+    "train_id": "W-SLOW-DN-0800",
+    "train_name": "Churchgate - Virar Slow",
+    "line": "Western",
+    "train_type": "slow",
+    "start_time": "08:00",
+    "stations_halted": ["CCG", "MEL", "CYR", "GTR", "BCL", "MX", "PL", "PBHD", "DR", "MRU", "MM", "BA", "KHAR", "STC", "VLP", "ADH", "JOS", "RMAR", "GMN", "MDD", "KILE", "BVI", "DIC", "MIRA", "BYR", "NIG", "BSR", "NSP", "VR"]
+  },
+  {
+    "train_id": "W-SLOW-DN-1200",
+    "train_name": "Churchgate - Virar Slow",
+    "line": "Western",
+    "train_type": "slow",
+    "start_time": "12:00",
+    "stations_halted": ["CCG", "MEL", "CYR", "GTR", "BCL", "MX", "PL", "PBHD", "DR", "MRU", "MM", "BA", "KHAR", "STC", "VLP", "ADH", "JOS", "RMAR", "GMN", "MDD", "KILE", "BVI", "DIC", "MIRA", "BYR", "NIG", "BSR", "NSP", "VR"]
+  },
+  {
+    "train_id": "W-SLOW-DN-1700",
+    "train_name": "Churchgate - Virar Slow",
+    "line": "Western",
+    "train_type": "slow",
+    "start_time": "17:00",
+    "stations_halted": ["CCG", "MEL", "CYR", "GTR", "BCL", "MX", "PL", "PBHD", "DR", "MRU", "MM", "BA", "KHAR", "STC", "VLP", "ADH", "JOS", "RMAR", "GMN", "MDD", "KILE", "BVI", "DIC", "MIRA", "BYR", "NIG", "BSR", "NSP", "VR"]
+  },
+  {
+    "train_id": "W-SLOW-UP-0830",
+    "train_name": "Virar - Churchgate Slow",
+    "line": "Western",
+    "train_type": "slow",
+    "start_time": "08:30",
+    "stations_halted": ["VR", "NSP", "BSR", "NIG", "BYR", "MIRA", "DIC", "BVI", "KILE", "MDD", "GMN", "RMAR", "JOS", "ADH", "VLP", "STC", "KHAR", "BA", "MM", "MRU", "DR", "PBHD", "PL", "MX", "BCL", "GTR", "CYR", "MEL", "CCG"]
+  },
+  {
+    "train_id": "W-SLOW-UP-1230",
+    "train_name": "Virar - Churchgate Slow",
+    "line": "Western",
+    "train_type": "slow",
+    "start_time": "12:30",
+    "stations_halted": ["VR", "NSP", "BSR", "NIG", "BYR", "MIRA", "DIC", "BVI", "KILE", "MDD", "GMN", "RMAR", "JOS", "ADH", "VLP", "STC", "KHAR", "BA", "MM", "MRU", "DR", "PBHD", "PL", "MX", "BCL", "GTR", "CYR", "MEL", "CCG"]
+  },
+  {
+    "train_id": "W-SLOW-UP-1730",
+    "train_name": "Virar - Churchgate Slow",
+    "line": "Western",
+    "train_type": "slow",
+    "start_time": "17:30",
+    "stations_halted": ["VR", "NSP", "BSR", "NIG", "BYR", "MIRA", "DIC", "BVI", "KILE", "MDD", "GMN", "RMAR", "JOS", "ADH", "VLP", "STC", "KHAR", "BA", "MM", "MRU", "DR", "PBHD", "PL", "MX", "BCL", "GTR", "CYR", "MEL", "CCG"]
+  },
+  {
+    "train_id": "W-FAST-DN-0815",
+    "train_name": "Churchgate - Virar Fast",
+    "line": "Western",
+    "train_type": "fast",
+    "start_time": "08:15",
+    "stations_halted": ["CCG", "BCL", "DR", "BA", "ADH", "BVI", "BYR", "BSR", "VR"]
+  },
+  {
+    "train_id": "W-FAST-DN-1315",
+    "train_name": "Churchgate - Virar Fast",
+    "line": "Western",
+    "train_type": "fast",
+    "start_time": "13:15",
+    "stations_halted": ["CCG", "BCL", "DR", "BA", "ADH", "BVI", "BYR", "BSR", "VR"]
+  },
+  {
+    "train_id": "W-FAST-DN-1815",
+    "train_name": "Churchgate - Virar Fast",
+    "line": "Western",
+    "train_type": "fast",
+    "start_time": "18:15",
+    "stations_halted": ["CCG", "BCL", "DR", "BA", "ADH", "BVI", "BYR", "BSR", "VR"]
+  },
+  {
+    "train_id": "W-FAST-UP-0845",
+    "train_name": "Virar - Churchgate Fast",
+    "line": "Western",
+    "train_type": "fast",
+    "start_time": "08:45",
+    "stations_halted": ["VR", "BSR", "BYR", "BVI", "ADH", "BA", "DR", "BCL", "CCG"]
+  },
+  {
+    "train_id": "W-FAST-UP-1345",
+    "train_name": "Virar - Churchgate Fast",
+    "line": "Western",
+    "train_type": "fast",
+    "start_time": "13:45",
+    "stations_halted": ["VR", "BSR", "BYR", "BVI", "ADH", "BA", "DR", "BCL", "CCG"]
+  },
+  {
+    "train_id": "W-FAST-UP-1845",
+    "train_name": "Virar - Churchgate Fast",
+    "line": "Western",
+    "train_type": "fast",
+    "start_time": "18:45",
+    "stations_halted": ["VR", "BSR", "BYR", "BVI", "ADH", "BA", "DR", "BCL", "CCG"]
+  },
+  {
+    "train_id": "W-FAST-DDR-DN-0700",
+    "train_name": "Churchgate - Dahanu Road Fast",
+    "line": "Western",
+    "train_type": "fast",
+    "start_time": "07:00",
+    "stations_halted": ["CCG", "BCL", "DR", "BA", "ADH", "BVI", "BYR", "BSR", "VR", "VTN", "SAH", "KLV", "PLG", "UOI", "BOR", "VGN", "DRD"]
+  },
+  {
+    "train_id": "W-FAST-DDR-DN-1600",
+    "train_name": "Churchgate - Dahanu Road Fast",
+    "line": "Western",
+    "train_type": "fast",
+    "start_time": "16:00",
+    "stations_halted": ["CCG", "BCL", "DR", "BA", "ADH", "BVI", "BYR", "BSR", "VR", "VTN", "SAH", "KLV", "PLG", "UOI", "BOR", "VGN", "DRD"]
+  },
+  {
+    "train_id": "W-FAST-DDR-UP-0930",
+    "train_name": "Dahanu Road - Churchgate Fast",
+    "line": "Western",
+    "train_type": "fast",
+    "start_time": "09:30",
+    "stations_halted": ["DRD", "VGN", "BOR", "UOI", "PLG", "KLV", "SAH", "VTN", "VR", "BSR", "BYR", "BVI", "ADH", "BA", "DR", "BCL", "CCG"]
+  },
+  {
+    "train_id": "W-FAST-DDR-UP-1830",
+    "train_name": "Dahanu Road - Churchgate Fast",
+    "line": "Western",
+    "train_type": "fast",
+    "start_time": "18:30",
+    "stations_halted": ["DRD", "VGN", "BOR", "UOI", "PLG", "KLV", "SAH", "VTN", "VR", "BSR", "BYR", "BVI", "ADH", "BA", "DR", "BCL", "CCG"]
+  },
+  {
+    "train_id": "C-SLOW-DN-0800",
+    "train_name": "CSMT - Kalyan Slow",
+    "line": "Central",
+    "train_type": "slow",
+    "start_time": "08:00",
+    "stations_halted": ["CSMT", "MSD", "SNRD", "BY", "CHG", "CRD", "PR", "DR", "MTN", "SIN", "CLA", "VVH", "GC", "VK", "KJMG", "BND", "NHU", "MLND", "TNA", "KLVA", "MBQ", "DIVA", "KOPR", "DI", "THK", "KY"]
+  },
+  {
+    "train_id": "C-SLOW-DN-1200",
+    "train_name": "CSMT - Kalyan Slow",
+    "line": "Central",
+    "train_type": "slow",
+    "start_time": "12:00",
+    "stations_halted": ["CSMT", "MSD", "SNRD", "BY", "CHG", "CRD", "PR", "DR", "MTN", "SIN", "CLA", "VVH", "GC", "VK", "KJMG", "BND", "NHU", "MLND", "TNA", "KLVA", "MBQ", "DIVA", "KOPR", "DI", "THK", "KY"]
+  },
+  {
+    "train_id": "C-SLOW-DN-1700",
+    "train_name": "CSMT - Kalyan Slow",
+    "line": "Central",
+    "train_type": "slow",
+    "start_time": "17:00",
+    "stations_halted": ["CSMT", "MSD", "SNRD", "BY", "CHG", "CRD", "PR", "DR", "MTN", "SIN", "CLA", "VVH", "GC", "VK", "KJMG", "BND", "NHU", "MLND", "TNA", "KLVA", "MBQ", "DIVA", "KOPR", "DI", "THK", "KY"]
+  },
+  {
+    "train_id": "C-SLOW-UP-0830",
+    "train_name": "Kalyan - CSMT Slow",
+    "line": "Central",
+    "train_type": "slow",
+    "start_time": "08:30",
+    "stations_halted": ["KY", "THK", "DI", "KOPR", "DIVA", "MBQ", "KLVA", "TNA", "MLND", "NHU", "BND", "KJMG", "VK", "GC", "VVH", "CLA", "SIN", "MTN", "DR", "PR", "CRD", "CHG", "BY", "SNRD", "MSD", "CSMT"]
+  },
+  {
+    "train_id": "C-SLOW-UP-1230",
+    "train_name": "Kalyan - CSMT Slow",
+    "line": "Central",
+    "train_type": "slow",
+    "start_time": "12:30",
+    "stations_halted": ["KY", "THK", "DI", "KOPR", "DIVA", "MBQ", "KLVA", "TNA", "MLND", "NHU", "BND", "KJMG", "VK", "GC", "VVH", "CLA", "SIN", "MTN", "DR", "PR", "CRD", "CHG", "BY", "SNRD", "MSD", "CSMT"]
+  },
+  {
+    "train_id": "C-SLOW-UP-1730",
+    "train_name": "Kalyan - CSMT Slow",
+    "line": "Central",
+    "train_type": "slow",
+    "start_time": "17:30",
+    "stations_halted": ["KY", "THK", "DI", "KOPR", "DIVA", "MBQ", "KLVA", "TNA", "MLND", "NHU", "BND", "KJMG", "VK", "GC", "VVH", "CLA", "SIN", "MTN", "DR", "PR", "CRD", "CHG", "BY", "SNRD", "MSD", "CSMT"]
+  },
+  {
+    "train_id": "C-FAST-DN-0815",
+    "train_name": "CSMT - Kalyan Fast",
+    "line": "Central",
+    "train_type": "fast",
+    "start_time": "08:15",
+    "stations_halted": ["CSMT", "BY", "DR", "CLA", "GC", "VK", "BND", "MLND", "TNA", "DIVA", "DI", "KY"]
+  },
+  {
+    "train_id": "C-FAST-DN-1315",
+    "train_name": "CSMT - Kalyan Fast",
+    "line": "Central",
+    "train_type": "fast",
+    "start_time": "13:15",
+    "stations_halted": ["CSMT", "BY", "DR", "CLA", "GC", "VK", "BND", "MLND", "TNA", "DIVA", "DI", "KY"]
+  },
+  {
+    "train_id": "C-FAST-DN-1815",
+    "train_name": "CSMT - Kalyan Fast",
+    "line": "Central",
+    "train_type": "fast",
+    "start_time": "18:15",
+    "stations_halted": ["CSMT", "BY", "DR", "CLA", "GC", "VK", "BND", "MLND", "TNA", "DIVA", "DI", "KY"]
+  },
+  {
+    "train_id": "C-FAST-UP-0845",
+    "train_name": "Kalyan - CSMT Fast",
+    "line": "Central",
+    "train_type": "fast",
+    "start_time": "08:45",
+    "stations_halted": ["KY", "DI", "DIVA", "TNA", "MLND", "BND", "VK", "GC", "CLA", "DR", "BY", "CSMT"]
+  },
+  {
+    "train_id": "C-FAST-UP-1345",
+    "train_name": "Kalyan - CSMT Fast",
+    "line": "Central",
+    "train_type": "fast",
+    "start_time": "13:45",
+    "stations_halted": ["KY", "DI", "DIVA", "TNA", "MLND", "BND", "VK", "GC", "CLA", "DR", "BY", "CSMT"]
+  },
+  {
+    "train_id": "C-FAST-UP-1845",
+    "train_name": "Kalyan - CSMT Fast",
+    "line": "Central",
+    "train_type": "fast",
+    "start_time": "18:45",
+    "stations_halted": ["KY", "DI", "DIVA", "TNA", "MLND", "BND", "VK", "GC", "CLA", "DR", "BY", "CSMT"]
+  },
+  {
+    "train_id": "C-FAST-KSRA-DN-0730",
+    "train_name": "CSMT - Kasara Fast",
+    "line": "Central",
+    "train_type": "fast",
+    "start_time": "07:30",
+    "stations_halted": ["CSMT", "BY", "DR", "CLA", "GC", "VK", "BND", "MLND", "TNA", "DIVA", "DI", "KY", "SHD", "ABY", "TLA", "KDV", "VSD", "ASO", "ATG", "TSI", "KE", "OMB", "KSRA"]
+  },
+  {
+    "train_id": "C-FAST-KSRA-DN-1630",
+    "train_name": "CSMT - Kasara Fast",
+    "line": "Central",
+    "train_type": "fast",
+    "start_time": "16:30",
+    "stations_halted": ["CSMT", "BY", "DR", "CLA", "GC", "VK", "BND", "MLND", "TNA", "DIVA", "DI", "KY", "SHD", "ABY", "TLA", "KDV", "VSD", "ASO", "ATG", "TSI", "KE", "OMB", "KSRA"]
+  },
+  {
+    "train_id": "C-FAST-KSRA-UP-1000",
+    "train_name": "Kasara - CSMT Fast",
+    "line": "Central",
+    "train_type": "fast",
+    "start_time": "10:00",
+    "stations_halted": ["KSRA", "OMB", "KE", "TSI", "ATG", "ASO", "VSD", "KDV", "TLA", "ABY", "SHD", "KY", "DI", "DIVA", "TNA", "MLND", "BND", "VK", "GC", "CLA", "DR", "BY", "CSMT"]
+  },
+  {
+    "train_id": "C-FAST-KSRA-UP-1900",
+    "train_name": "Kasara - CSMT Fast",
+    "line": "Central",
+    "train_type": "fast",
+    "start_time": "19:00",
+    "stations_halted": ["KSRA", "OMB", "KE", "TSI", "ATG", "ASO", "VSD", "KDV", "TLA", "ABY", "SHD", "KY", "DI", "DIVA", "TNA", "MLND", "BND", "VK", "GC", "CLA", "DR", "BY", "CSMT"]
+  },
+  {
+    "train_id": "C-FAST-KHPL-DN-0745",
+    "train_name": "CSMT - Khopoli Fast",
+    "line": "Central",
+    "train_type": "fast",
+    "start_time": "07:45",
+    "stations_halted": ["CSMT", "BY", "DR", "CLA", "GC", "VK", "BND", "MLND", "TNA", "DIVA", "DI", "KY", "VLDI", "ULNR", "ABH", "BUD", "VGI", "SHLU", "NRL", "BVS", "KJT", "PDI", "KLY", "DLV", "LWJ", "KHPL"]
+  },
+  {
+    "train_id": "C-FAST-KHPL-DN-1645",
+    "train_name": "CSMT - Khopoli Fast",
+    "line": "Central",
+    "train_type": "fast",
+    "start_time": "16:45",
+    "stations_halted": ["CSMT", "BY", "DR", "CLA", "GC", "VK", "BND", "MLND", "TNA", "DIVA", "DI", "KY", "VLDI", "ULNR", "ABH", "BUD", "VGI", "SHLU", "NRL", "BVS", "KJT", "PDI", "KLY", "DLV", "LWJ", "KHPL"]
+  },
+  {
+    "train_id": "C-FAST-KHPL-UP-1015",
+    "train_name": "Khopoli - CSMT Fast",
+    "line": "Central",
+    "train_type": "fast",
+    "start_time": "10:15",
+    "stations_halted": ["KHPL", "LWJ", "DLV", "KLY", "PDI", "KJT", "BVS", "NRL", "SHLU", "VGI", "BUD", "ABH", "ULNR", "VLDI", "KY", "DI", "DIVA", "TNA", "MLND", "BND", "VK", "GC", "CLA", "DR", "BY", "CSMT"]
+  },
+  {
+    "train_id": "C-FAST-KHPL-UP-1915",
+    "train_name": "Khopoli - CSMT Fast",
+    "line": "Central",
+    "train_type": "fast",
+    "start_time": "19:15",
+    "stations_halted": ["KHPL", "LWJ", "DLV", "KLY", "PDI", "KJT", "BVS", "NRL", "SHLU", "VGI", "BUD", "ABH", "ULNR", "VLDI", "KY", "DI", "DIVA", "TNA", "MLND", "BND", "VK", "GC", "CLA", "DR", "BY", "CSMT"]
+  },
+  {
+    "train_id": "H-SLOW-DN-0800",
+    "train_name": "CSMT - Panvel Slow",
+    "line": "Harbour",
+    "train_type": "slow",
+    "start_time": "08:00",
+    "stations_halted": ["CSMT", "MSD", "SNRD", "DKRD", "RRD", "CTGN", "SVE", "VDLR", "GTBN", "CHF", "CLA", "TKNG", "CMBR", "GV", "MNKD", "VSH", "SNPD", "JNJ", "NEU", "SWDV", "BEPR", "KHAG", "MANR", "KNDS", "PNVL"]
+  },
+  {
+    "train_id": "H-SLOW-DN-1200",
+    "train_name": "CSMT - Panvel Slow",
+    "line": "Harbour",
+    "train_type": "slow",
+    "start_time": "12:00",
+    "stations_halted": ["CSMT", "MSD", "SNRD", "DKRD", "RRD", "CTGN", "SVE", "VDLR", "GTBN", "CHF", "CLA", "TKNG", "CMBR", "GV", "MNKD", "VSH", "SNPD", "JNJ", "NEU", "SWDV", "BEPR", "KHAG", "MANR", "KNDS", "PNVL"]
+  },
+  {
+    "train_id": "H-SLOW-DN-1700",
+    "train_name": "CSMT - Panvel Slow",
+    "line": "Harbour",
+    "train_type": "slow",
+    "start_time": "17:00",
+    "stations_halted": ["CSMT", "MSD", "SNRD", "DKRD", "RRD", "CTGN", "SVE", "VDLR", "GTBN", "CHF", "CLA", "TKNG", "CMBR", "GV", "MNKD", "VSH", "SNPD", "JNJ", "NEU", "SWDV", "BEPR", "KHAG", "MANR", "KNDS", "PNVL"]
+  },
+  {
+    "train_id": "H-SLOW-UP-0830",
+    "train_name": "Panvel - CSMT Slow",
+    "line": "Harbour",
+    "train_type": "slow",
+    "start_time": "08:30",
+    "stations_halted": ["PNVL", "KNDS", "MANR", "KHAG", "BEPR", "SWDV", "NEU", "JNJ", "SNPD", "VSH", "MNKD", "GV", "CMBR", "TKNG", "CLA", "CHF", "GTBN", "VDLR", "SVE", "CTGN", "RRD", "DKRD", "SNRD", "MSD", "CSMT"]
+  },
+  {
+    "train_id": "H-SLOW-UP-1230",
+    "train_name": "Panvel - CSMT Slow",
+    "line": "Harbour",
+    "train_type": "slow",
+    "start_time": "12:30",
+    "stations_halted": ["PNVL", "KNDS", "MANR", "KHAG", "BEPR", "SWDV", "NEU", "JNJ", "SNPD", "VSH", "MNKD", "GV", "CMBR", "TKNG", "CLA", "CHF", "GTBN", "VDLR", "SVE", "CTGN", "RRD", "DKRD", "SNRD", "MSD", "CSMT"]
+  },
+  {
+    "train_id": "H-SLOW-UP-1730",
+    "train_name": "Panvel - CSMT Slow",
+    "line": "Harbour",
+    "train_type": "slow",
+    "start_time": "17:30",
+    "stations_halted": ["PNVL", "KNDS", "MANR", "KHAG", "BEPR", "SWDV", "NEU", "JNJ", "SNPD", "VSH", "MNKD", "GV", "CMBR", "TKNG", "CLA", "CHF", "GTBN", "VDLR", "SVE", "CTGN", "RRD", "DKRD", "SNRD", "MSD", "CSMT"]
+  },
+  {
+    "train_id": "H-WEST-SLOW-DN-0810",
+    "train_name": "CSMT - Goregaon Slow",
+    "line": "Harbour",
+    "train_type": "slow",
+    "start_time": "08:10",
+    "stations_halted": ["CSMT", "MSD", "SNRD", "DKRD", "RRD", "CTGN", "SVE", "VDLR", "MM", "BA", "KHAR", "STC", "VLP", "ADH", "GMN"]
+  },
+  {
+    "train_id": "H-WEST-SLOW-DN-1310",
+    "train_name": "CSMT - Goregaon Slow",
+    "line": "Harbour",
+    "train_type": "slow",
+    "start_time": "13:10",
+    "stations_halted": ["CSMT", "MSD", "SNRD", "DKRD", "RRD", "CTGN", "SVE", "VDLR", "MM", "BA", "KHAR", "STC", "VLP", "ADH", "GMN"]
+  },
+  {
+    "train_id": "H-WEST-SLOW-DN-1810",
+    "train_name": "CSMT - Goregaon Slow",
+    "line": "Harbour",
+    "train_type": "slow",
+    "start_time": "18:10",
+    "stations_halted": ["CSMT", "MSD", "SNRD", "DKRD", "RRD", "CTGN", "SVE", "VDLR", "MM", "BA", "KHAR", "STC", "VLP", "ADH", "GMN"]
+  },
+  {
+    "train_id": "H-WEST-SLOW-UP-0920",
+    "train_name": "Goregaon - CSMT Slow",
+    "line": "Harbour",
+    "train_type": "slow",
+    "start_time": "09:20",
+    "stations_halted": ["GMN", "ADH", "VLP", "STC", "KHAR", "BA", "MM", "VDLR", "SVE", "CTGN", "RRD", "DKRD", "SNRD", "MSD", "CSMT"]
+  },
+  {
+    "train_id": "H-WEST-SLOW-UP-1420",
+    "train_name": "Goregaon - CSMT Slow",
+    "line": "Harbour",
+    "train_type": "slow",
+    "start_time": "14:20",
+    "stations_halted": ["GMN", "ADH", "VLP", "STC", "KHAR", "BA", "MM", "VDLR", "SVE", "CTGN", "RRD", "DKRD", "SNRD", "MSD", "CSMT"]
+  },
+  {
+    "train_id": "H-WEST-SLOW-UP-1920",
+    "train_name": "Goregaon - CSMT Slow",
+    "line": "Harbour",
+    "train_type": "slow",
+    "start_time": "19:20",
+    "stations_halted": ["GMN", "ADH", "VLP", "STC", "KHAR", "BA", "MM", "VDLR", "SVE", "CTGN", "RRD", "DKRD", "SNRD", "MSD", "CSMT"]
+  },
+  {
+    "train_id": "TH-SLOW-DN-0800",
+    "train_name": "Thane - Panvel Slow",
+    "line": "Trans-Harbour",
+    "train_type": "slow",
+    "start_time": "08:00",
+    "stations_halted": ["TNA", "AIRL", "RABE", "GNSL", "KPHN", "TRB", "JNJ", "NEU", "SWDV", "BEPR", "KHAG", "PNVL"]
+  },
+  {
+    "train_id": "TH-SLOW-DN-1200",
+    "train_name": "Thane - Panvel Slow",
+    "line": "Trans-Harbour",
+    "train_type": "slow",
+    "start_time": "12:00",
+    "stations_halted": ["TNA", "AIRL", "RABE", "GNSL", "KPHN", "TRB", "JNJ", "NEU", "SWDV", "BEPR", "KHAG", "PNVL"]
+  },
+  {
+    "train_id": "TH-SLOW-DN-1700",
+    "train_name": "Thane - Panvel Slow",
+    "line": "Trans-Harbour",
+    "train_type": "slow",
+    "start_time": "17:00",
+    "stations_halted": ["TNA", "AIRL", "RABE", "GNSL", "KPHN", "TRB", "JNJ", "NEU", "SWDV", "BEPR", "KHAG", "PNVL"]
+  },
+  {
+    "train_id": "TH-SLOW-UP-0830",
+    "train_name": "Panvel - Thane Slow",
+    "line": "Trans-Harbour",
+    "train_type": "slow",
+    "start_time": "08:30",
+    "stations_halted": ["PNVL", "KHAG", "BEPR", "SWDV", "NEU", "JNJ", "TRB", "KPHN", "GNSL", "RABE", "AIRL", "TNA"]
+  },
+  {
+    "train_id": "TH-SLOW-UP-1230",
+    "train_name": "Panvel - Thane Slow",
+    "line": "Trans-Harbour",
+    "train_type": "slow",
+    "start_time": "12:30",
+    "stations_halted": ["PNVL", "KHAG", "BEPR", "SWDV", "NEU", "JNJ", "TRB", "KPHN", "GNSL", "RABE", "AIRL", "TNA"]
+  },
+  {
+    "train_id": "TH-SLOW-UP-1730",
+    "train_name": "Panvel - Thane Slow",
+    "line": "Trans-Harbour",
+    "train_type": "slow",
+    "start_time": "17:30",
+    "stations_halted": ["PNVL", "KHAG", "BEPR", "SWDV", "NEU", "JNJ", "TRB", "KPHN", "GNSL", "RABE", "AIRL", "TNA"]
+  },
+  {
+    "train_id": "TH-VSH-SLOW-DN-0815",
+    "train_name": "Thane - Vashi Slow",
+    "line": "Trans-Harbour",
+    "train_type": "slow",
+    "start_time": "08:15",
+    "stations_halted": ["TNA", "AIRL", "RABE", "GNSL", "KPHN", "TRB", "JNJ", "SNPD", "VSH"]
+  },
+  {
+    "train_id": "TH-VSH-SLOW-DN-1315",
+    "train_name": "Thane - Vashi Slow",
+    "line": "Trans-Harbour",
+    "train_type": "slow",
+    "start_time": "13:15",
+    "stations_halted": ["TNA", "AIRL", "RABE", "GNSL", "KPHN", "TRB", "JNJ", "SNPD", "VSH"]
+  },
+  {
+    "train_id": "TH-VSH-SLOW-DN-1815",
+    "train_name": "Thane - Vashi Slow",
+    "line": "Trans-Harbour",
+    "train_type": "slow",
+    "start_time": "18:15",
+    "stations_halted": ["TNA", "AIRL", "RABE", "GNSL", "KPHN", "TRB", "JNJ", "SNPD", "VSH"]
+  },
+  {
+    "train_id": "TH-VSH-SLOW-UP-0900",
+    "train_name": "Vashi - Thane Slow",
+    "line": "Trans-Harbour",
+    "train_type": "slow",
+    "start_time": "09:00",
+    "stations_halted": ["VSH", "SNPD", "JNJ", "TRB", "KPHN", "GNSL", "RABE", "AIRL", "TNA"]
+  },
+  {
+    "train_id": "TH-VSH-SLOW-UP-1400",
+    "train_name": "Vashi - Thane Slow",
+    "line": "Trans-Harbour",
+    "train_type": "slow",
+    "start_time": "14:00",
+    "stations_halted": ["VSH", "SNPD", "JNJ", "TRB", "KPHN", "GNSL", "RABE", "AIRL", "TNA"]
+  },
+  {
+    "train_id": "TH-VSH-SLOW-UP-1900",
+    "train_name": "Vashi - Thane Slow",
+    "line": "Trans-Harbour",
+    "train_type": "slow",
+    "start_time": "19:00",
+    "stations_halted": ["VSH", "SNPD", "JNJ", "TRB", "KPHN", "GNSL", "RABE", "AIRL", "TNA"]
+  },
+  {
+    "train_id": "PK-SLOW-DN-0800",
+    "train_name": "Panvel - Karjat Slow",
+    "line": "Panvel-Karjat",
+    "train_type": "slow",
+    "start_time": "08:00",
+    "stations_halted": ["PNVL", "CKHS", "MHPE", "CHOK", "KJT"]
+  },
+  {
+    "train_id": "PK-SLOW-DN-1400",
+    "train_name": "Panvel - Karjat Slow",
+    "line": "Panvel-Karjat",
+    "train_type": "slow",
+    "start_time": "14:00",
+    "stations_halted": ["PNVL", "CKHS", "MHPE", "CHOK", "KJT"]
+  },
+  {
+    "train_id": "PK-SLOW-DN-1800",
+    "train_name": "Panvel - Karjat Slow",
+    "line": "Panvel-Karjat",
+    "train_type": "slow",
+    "start_time": "18:00",
+    "stations_halted": ["PNVL", "CKHS", "MHPE", "CHOK", "KJT"]
+  },
+  {
+    "train_id": "PK-SLOW-UP-0915",
+    "train_name": "Karjat - Panvel Slow",
+    "line": "Panvel-Karjat",
+    "train_type": "slow",
+    "start_time": "09:15",
+    "stations_halted": ["KJT", "CHOK", "MHPE", "CKHS", "PNVL"]
+  },
+  {
+    "train_id": "PK-SLOW-UP-1515",
+    "train_name": "Karjat - Panvel Slow",
+    "line": "Panvel-Karjat",
+    "train_type": "slow",
+    "start_time": "15:15",
+    "stations_halted": ["KJT", "CHOK", "MHPE", "CKHS", "PNVL"]
+  },
+  {
+    "train_id": "PK-SLOW-UP-1915",
+    "train_name": "Karjat - Panvel Slow",
+    "line": "Panvel-Karjat",
+    "train_type": "slow",
+    "start_time": "19:15",
+    "stations_halted": ["KJT", "CHOK", "MHPE", "CKHS", "PNVL"]
+  }
+]
