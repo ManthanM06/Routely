@@ -471,13 +471,16 @@ class MMRMultiModalRouter {
       baseFareNum = fixedTotal;
     }
 
+    // Filter out any street legs where distance is essentially 0 (e.g. starting/ending exactly at the station)
+    const finalLegs = legs.filter(leg => !(leg.type === 'street' && leg.distance_km < 0.01));
+
     return {
       strategy: strategy,
       total_distance_km: totalDistance,
       total_duration_mins: totalDuration,
       total_fare_display: totalFareText,
       total_fare_base: baseFareNum,
-      legs: legs
+      legs: finalLegs.length > 0 ? finalLegs : legs
     };
   }
 
@@ -523,8 +526,8 @@ class MMRMultiModalRouter {
     const params = weightProfiles[strategy] || weightProfiles.Fastest;
 
     // Helper function to create a unique lookup string for our notes
-    const stateKey = (stationId, line, trainType) => {
-      return `${stationId}:${line || 'null'}:${trainType || 'null'}`;
+    const stateKey = (stationId, trainId, line, trainType) => {
+      return `${stationId}:${trainId || 'null'}:${line || 'null'}:${trainType || 'null'}`;
     };
 
     // A priority queue to keep track of which paths to explore first.
@@ -540,11 +543,12 @@ class MMRMultiModalRouter {
     // Start state: We are at the start station, not on any train yet!
     const startState = {
       stationId: startStation,
+      trainId: null,
       line: null,
       trainType: null
     };
 
-    const startKey = stateKey(startStation, null, null);
+    const startKey = stateKey(startStation, null, null, null);
     minCosts.set(startKey, 0);
     queue.push({ state: startState, cost: 0 });
 
@@ -557,7 +561,7 @@ class MMRMultiModalRouter {
       const current = queue.shift();
 
       const { state: currState, cost: currCost } = current;
-      const currKey = stateKey(currState.stationId, currState.line, currState.trainType);
+      const currKey = stateKey(currState.stationId, currState.trainId, currState.line, currState.trainType);
 
       // If we found a cheaper way to this state in the meantime, ignore this older path!
       if (currCost > minCosts.get(currKey)) {
@@ -590,11 +594,14 @@ class MMRMultiModalRouter {
         let transferTimePenalty = 0;
         let interchangePenalty = 0;
 
-        // If we were already on a train line, and the new track belongs to a different line:
-        // That is a line transfer!
-        if (currState.line !== null && currState.line !== edge.line) {
-          transferTimePenalty = 5; // Transfers take 5 minutes of walking between platforms!
-          interchangePenalty = params.pInterchange; // Friction penalty (e.g. +25 on Comfort strategy)
+        // If we change trains (different train run ID)
+        if (currState.trainId !== null && currState.trainId !== edge.train_id) {
+          transferTimePenalty = 5; // 5 mins transfer/waiting time for the next train!
+          
+          // And if the train line changes too:
+          if (currState.line !== edge.line) {
+            interchangePenalty = params.pInterchange; // Friction penalty (e.g. +25 on Comfort strategy)
+          }
         }
 
         // Calculate travel time and money cost
@@ -610,11 +617,12 @@ class MMRMultiModalRouter {
         // Next state tuple
         const nextState = {
           stationId: edge.to,
+          trainId: edge.train_id,
           line: edge.line,
           trainType: edge.train_type
         };
 
-        const nextKey = stateKey(nextState.stationId, nextState.line, nextState.trainType);
+        const nextKey = stateKey(nextState.stationId, nextState.trainId, nextState.line, nextState.trainType);
 
         // If this is the first time we reach this state, or if it is cheaper than what we found before:
         if (!minCosts.has(nextKey) || nextCost < minCosts.get(nextKey)) {
@@ -639,7 +647,7 @@ class MMRMultiModalRouter {
 
     while (loopState) {
       pathStops.unshift(loopState.stationId);
-      const parentInfo = parents.get(stateKey(loopState.stationId, loopState.line, loopState.trainType));
+      const parentInfo = parents.get(stateKey(loopState.stationId, loopState.trainId, loopState.line, loopState.trainType));
       
       if (parentInfo) {
         pathEdges.unshift(parentInfo.edge);
