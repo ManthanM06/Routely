@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Polyline, Tooltip, useMap, useMapEvents, LayersControl } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -14,22 +14,68 @@ const LINE_COLORS = {
   'Trans-Harbour': '#b7950b',
 };
 
+// ── Perpendicular Offset Bezier Curve Generator for Rail Tracks ──
+function generateCurvedPoints(p1, p2, lineName) {
+  const [lat1, lng1] = p1;
+  const [lat2, lng2] = p2;
+
+  const latMid = (lat1 + lat2) / 2;
+  const lngMid = (lng1 + lng2) / 2;
+
+  const dLat = lat2 - lat1;
+  const dLng = lng2 - lng1;
+
+  // Set curving directions to separate lines nicely
+  let curveDir = 1;
+  if (lineName === 'Central') curveDir = 0.55;
+  else if (lineName === 'Western') curveDir = -0.55;
+  else if (lineName === 'Harbour') curveDir = 0.35;
+  else if (lineName === 'Trans-Harbour') curveDir = -0.35;
+  else curveDir = 0.2;
+
+  // Calculate control point offset perpendicular to the segment direction
+  const intensity = 0.085;
+  const latCtrl = latMid + intensity * curveDir * (-dLng);
+  const lngCtrl = lngMid + intensity * curveDir * (dLat);
+
+  // Interpolate points along the quadratic Bezier curve
+  const points = [];
+  const steps = 14;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const lat = (1 - t) * (1 - t) * lat1 + 2 * (1 - t) * t * latCtrl + t * t * lat2;
+    const lng = (1 - t) * (1 - t) * lng1 + 2 * (1 - t) * t * lngCtrl + t * t * lng2;
+    points.push([lat, lng]);
+  }
+  return points;
+}
+
 // ── Multiple tile layers for user choice ──
 const TILE_LAYERS = {
+  dark: {
+    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+    attr: '&copy; <a href="https://carto.com/">CARTO</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    name: 'Dark Mode (Premium)',
+  },
+  googleRoad: {
+    url: 'https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
+    attr: '&copy; Google Maps',
+    name: 'Google Maps (Roads & POIs)',
+  },
+  googleSatellite: {
+    url: 'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
+    attr: '&copy; Google Maps',
+    name: 'Google Maps (Satellite/Hybrid)',
+  },
   detailed: {
     url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     attr: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    name: 'Detailed',
-  },
-  dark: {
-    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-    attr: '&copy; <a href="https://carto.com/">CARTO</a>',
-    name: 'Dark Mode',
+    name: 'Detailed OpenStreetMap',
   },
   satellite: {
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     attr: '&copy; Esri, Maxar, Earthstar Geographics',
-    name: 'Satellite',
+    name: 'Esri Satellite',
   },
 };
 
@@ -83,8 +129,33 @@ const stationIcon = createStationIcon();
 function FlyToHandler({ center, zoom }) {
   const map = useMap();
   if (center) {
-    map.flyTo(center, zoom || 14, { duration: 1.2 });
+    map.flyTo(center, zoom || 13, { duration: 1.2 });
   }
+  return null;
+}
+
+// ── Sub-component: Fit bounds to include route elements ──
+function RouteBoundsHandler({ origin, destination }) {
+  const map = useMap();
+  useEffect(() => {
+    if (origin && destination) {
+      const bounds = L.latLngBounds([
+        [origin.lat, origin.lng],
+        [destination.lat, destination.lng],
+      ]);
+      
+      map.fitBounds(bounds, {
+        padding: [60, 60],
+        maxZoom: 13,
+        animate: true,
+        duration: 1.2,
+      });
+    } else if (origin) {
+      map.setView([origin.lat, origin.lng], 13, { animate: true });
+    } else if (destination) {
+      map.setView([destination.lat, destination.lng], 13, { animate: true });
+    }
+  }, [origin, destination, map]);
   return null;
 }
 
@@ -159,13 +230,23 @@ function RoutePolylines({ routeResult, stations, origin, destination }) {
 
       if (positions.length < 2) return null;
 
+      // Draw curved railway segments along the stops chain
+      const curvedPositions = [];
+      for (let s = 0; s < positions.length - 1; s++) {
+        const p1 = positions[s];
+        const p2 = positions[s + 1];
+        const segmentPoints = generateCurvedPoints(p1, p2, leg.line);
+        if (s > 0) segmentPoints.shift();
+        curvedPositions.push(...segmentPoints);
+      }
+
       const color = LINE_COLORS[leg.line] || '#366771';
       const label = `🚆 ${leg.train_name || 'Local Train'} · ${leg.duration_mins?.toFixed(0)} min`;
 
       return (
         <RouteLegPolyline
           key={`route-rail-${i}`}
-          positions={positions}
+          positions={curvedPositions}
           color={color}
           weight={5}
           opacity={1}
@@ -179,14 +260,11 @@ function RoutePolylines({ routeResult, stations, origin, destination }) {
 
     // STREET legs (walk, auto, cab)
     if (leg.type === 'street' && leg.distance_km > 0.01) {
-      // Build a straight line from the relevant endpoints
       let startPos = null;
       let endPos = null;
 
       if (i === 0 && origin) {
-        // First leg: origin → nearest station
         startPos = [origin.lat, origin.lng];
-        // Find the station at leg end (next rail leg's first stop)
         const nextRailLeg = routeResult.legs[i + 1];
         if (nextRailLeg && nextRailLeg.stops && nextRailLeg.stops.length > 0) {
           const code = typeof nextRailLeg.stops[0] === 'string' ? nextRailLeg.stops[0] : nextRailLeg.stops[0].id;
@@ -194,7 +272,6 @@ function RoutePolylines({ routeResult, stations, origin, destination }) {
           if (st) endPos = [st.coordinates.lat, st.coordinates.lng];
         }
       } else if (i === routeResult.legs.length - 1 && destination) {
-        // Last leg: last station → destination
         endPos = [destination.lat, destination.lng];
         const prevRailLeg = routeResult.legs[i - 1];
         if (prevRailLeg && prevRailLeg.stops && prevRailLeg.stops.length > 0) {
@@ -205,7 +282,6 @@ function RoutePolylines({ routeResult, stations, origin, destination }) {
         }
       }
 
-      // For pure street fallback (no rail legs), connect origin to destination directly
       if (!startPos && origin) startPos = [origin.lat, origin.lng];
       if (!endPos && destination) endPos = [destination.lat, destination.lng];
 
@@ -238,7 +314,7 @@ function RoutePolylines({ routeResult, stations, origin, destination }) {
 }
 
 // ── Main MapComponent ──
-export default function MapComponent({ stations, routeResult, flyTarget, origin, destination, pinMode, onMapClick }) {
+export default function MapComponent({ stations, routeResult, flyTarget, origin, destination, pinMode, onMapClick, onStationClick }) {
   const railLines = useMemo(() => {
     if (!stations || Object.keys(stations).length === 0) return {};
     return buildRailLines(stations);
@@ -264,11 +340,17 @@ export default function MapComponent({ stations, routeResult, flyTarget, origin,
     >
       {/* Multiple tile layers via LayersControl */}
       <LayersControl position="topright">
-        <LayersControl.BaseLayer checked name={TILE_LAYERS.detailed.name}>
-          <TileLayer url={TILE_LAYERS.detailed.url} attribution={TILE_LAYERS.detailed.attr} maxZoom={19} />
+        <LayersControl.BaseLayer checked name={TILE_LAYERS.dark.name}>
+          <TileLayer url={TILE_LAYERS.dark.url} attribution={TILE_LAYERS.dark.attr} maxZoom={20} />
         </LayersControl.BaseLayer>
-        <LayersControl.BaseLayer name={TILE_LAYERS.dark.name}>
-          <TileLayer url={TILE_LAYERS.dark.url} attribution={TILE_LAYERS.dark.attr} maxZoom={19} />
+        <LayersControl.BaseLayer name={TILE_LAYERS.googleRoad.name}>
+          <TileLayer url={TILE_LAYERS.googleRoad.url} attribution={TILE_LAYERS.googleRoad.attr} maxZoom={20} />
+        </LayersControl.BaseLayer>
+        <LayersControl.BaseLayer name={TILE_LAYERS.googleSatellite.name}>
+          <TileLayer url={TILE_LAYERS.googleSatellite.url} attribution={TILE_LAYERS.googleSatellite.attr} maxZoom={20} />
+        </LayersControl.BaseLayer>
+        <LayersControl.BaseLayer name={TILE_LAYERS.detailed.name}>
+          <TileLayer url={TILE_LAYERS.detailed.url} attribution={TILE_LAYERS.detailed.attr} maxZoom={19} />
         </LayersControl.BaseLayer>
         <LayersControl.BaseLayer name={TILE_LAYERS.satellite.name}>
           <TileLayer url={TILE_LAYERS.satellite.url} attribution={TILE_LAYERS.satellite.attr} maxZoom={18} />
@@ -278,20 +360,30 @@ export default function MapComponent({ stations, routeResult, flyTarget, origin,
       {/* Fly handler */}
       {flyTarget && <FlyToHandler center={flyTarget} />}
 
+      {/* Auto fit bounds handler */}
+      <RouteBoundsHandler origin={origin} destination={destination} />
+
       {/* Map click handler for pin dropping */}
       <MapClickHandler pinMode={pinMode} onMapClick={onMapClick} />
 
-      {/* Background rail polylines (faded) */}
+      {/* Background rail polylines (faded, curved) */}
       {Object.entries(railLines).map(([line, lineStations]) => {
-        const positions = lineStations.map((st) => [st.coordinates.lat, st.coordinates.lng]);
+        const curvedPositions = [];
+        for (let i = 0; i < lineStations.length - 1; i++) {
+          const p1 = [lineStations[i].coordinates.lat, lineStations[i].coordinates.lng];
+          const p2 = [lineStations[i + 1].coordinates.lat, lineStations[i + 1].coordinates.lng];
+          const segmentPoints = generateCurvedPoints(p1, p2, line);
+          if (i > 0) segmentPoints.shift();
+          curvedPositions.push(...segmentPoints);
+        }
         return (
           <Polyline
             key={`bg-${line}`}
-            positions={positions}
+            positions={curvedPositions}
             pathOptions={{
               color: LINE_COLORS[line] || '#555',
-              weight: 2,
-              opacity: 0.25,
+              weight: 3.5,
+              opacity: 0.35,
             }}
           />
         );
@@ -306,6 +398,9 @@ export default function MapComponent({ stations, routeResult, flyTarget, origin,
           key={id}
           position={[st.coordinates.lat, st.coordinates.lng]}
           icon={stationIcon}
+          eventHandlers={{
+            click: () => onStationClick && onStationClick(st)
+          }}
         >
           <Tooltip className="station-tooltip" direction="top" offset={[0, -8]}>
             <div>{st.name}</div>

@@ -596,7 +596,8 @@ class MMRMultiModalRouter {
 
         // If we change trains (different train run ID)
         if (currState.trainId !== null && currState.trainId !== edge.train_id) {
-          transferTimePenalty = 5; // 5 mins transfer/waiting time for the next train!
+          // Increase penalty to prevent unnecessary micro-interchanges (e.g. slow-to-fast switches)
+          transferTimePenalty = currState.line === edge.line ? 10 : 12;
           
           // And if the train line changes too:
           if (currState.line !== edge.line) {

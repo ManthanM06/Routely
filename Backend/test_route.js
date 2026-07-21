@@ -150,7 +150,18 @@ async function runTests() {
     false // Hates walking, but 250m is under 500m limit so Leg 1 is forced walk
   );
   printRouteSummary(res5);
-  
+
+  for (const strategy of ['Fastest', 'Cheapest', 'Comfort', 'MinWalking']) {
+    logHeader(`EX-DEBUG: Dombivli to Thane (${strategy})`);
+    const resDebug = await router.computeOptimalRoute(
+      { lat: 19.2184, lng: 73.0867 }, // Dombivli Station
+      { lat: 19.1860, lng: 72.9759 }, // Thane Station
+      strategy,
+      true
+    );
+    printRouteSummary(resDebug);
+  }
+
   console.log('\n✨ All tests completed!');
 }
 

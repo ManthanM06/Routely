@@ -442,7 +442,7 @@ a:hover {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: rgba(200, 200, 220, 0.3);
+  background: rgba(0, 0, 0, 0.3);
   border: 1.5px solid rgba(200, 200, 220, 0.5);
   transition: all 0.3s ease;
   cursor: pointer;
@@ -482,9 +482,9 @@ a:hover {
 .sidebar {
   width: var(--sidebar-width);
   height: calc(100vh - var(--navbar-height));
-  background: rgba(12, 12, 16, 0.88);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(36, 4, 4, 0.019);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
   border-left: 1px solid rgba(255, 255, 255, 0.06);
   display: flex;
   flex-direction: column;
@@ -1135,7 +1135,7 @@ a:hover {
 
 /* Pulsing polyline (leaflet override) */
 .pulsing-path {
-  animation: dash-flow 1s linear infinite;
+  animation: dash-flow 3.5s linear infinite;
 }
 
 @keyframes dash-flow {
@@ -1327,3 +1327,179 @@ a:hover {
   from { transform: scale(0); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
+
+/* ── Floating Route Results Panel ── */
+.floating-results-panel {
+  position: absolute;
+  bottom: 24px;
+  left: 24px;
+  width: 380px;
+  max-height: calc(100vh - var(--navbar-height) - 80px);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  background: rgba(12, 12, 16, 0.9);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+  /* Disable transition on width to make mouse-dragging fluid and instantaneous */
+  transition: background var(--transition-slow), border var(--transition-slow), box-shadow var(--transition-slow), transform var(--transition-slow);
+}
+
+.floating-results-panel.collapsed {
+  max-height: 82px;
+}
+
+.floating-results-panel.loading-state {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.panel-header {
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  user-select: none;
+}
+
+.panel-header h3 {
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin-bottom: 6px;
+}
+
+.summary-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.summary-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  border-radius: 100px;
+}
+
+.summary-pill.duration {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+.summary-pill.distance {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+}
+
+.summary-pill.fare {
+  background: rgba(255, 145, 0, 0.1);
+  color: #ff9100;
+}
+
+.collapse-toggle-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+
+.collapse-toggle-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.panel-details-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.no-legs-error {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 16px;
+}
+
+/* ── Resizable Drag Handles ── */
+.resize-handle {
+  position: absolute;
+  z-index: 1010;
+  transition: background var(--transition-fast);
+}
+
+/* Vertical Handles (Left/Right) */
+.resize-handle.left,
+.resize-handle.right {
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: ew-resize;
+}
+
+/* Left resize handle (used on the left side of the Sidebar) */
+.resize-handle.left {
+  left: 0;
+  border-left: 1px solid transparent;
+}
+
+.resize-handle.left:hover {
+  background: rgba(0, 212, 255, 0.15);
+  border-left: 2px solid var(--accent);
+}
+
+/* Right resize handle (used on the right side of the Floating Results Panel) */
+.resize-handle.right {
+  right: 0;
+  border-right: 1px solid transparent;
+}
+
+.resize-handle.right:hover {
+  background: rgba(0, 212, 255, 0.15);
+  border-right: 2px solid var(--accent);
+}
+
+/* Horizontal Handle (Top) */
+.resize-handle.top {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  cursor: ns-resize;
+  border-top: 1px solid transparent;
+}
+
+.resize-handle.top:hover {
+  background: rgba(0, 212, 255, 0.15);
+  border-top: 2px solid var(--accent);
+}
+
+/* Ensure sidebar width is not transition-animated to prevent mouse dragging lag */
+.sidebar {
+  position: relative;
+  transition: background var(--transition-slow), border var(--transition-slow);
+}
+
+

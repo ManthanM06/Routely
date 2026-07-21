@@ -1,58 +1,20 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Navigation, Clock, Footprints, Train, Car, MapPin, ChevronRight, Search, Crosshair } from 'lucide-react';
+import { Navigation, Search, Crosshair } from 'lucide-react';
 import StrategySelector from './StrategySelector';
-import FareBreakdown from './FareBreakdown';
-
-// ── Helpers ──
-function getBadgeClass(leg) {
-  if (leg.type === 'rail') return 'rail';
-  if (leg.mode === 'walk') return 'walk';
-  if (leg.mode === 'cab') return 'cab';
-  return 'auto';
-}
-
-function getBadgeLabel(leg) {
-  if (leg.type === 'rail') return 'Rail';
-  if (leg.mode === 'walk') return 'Walk';
-  if (leg.mode === 'auto-sharing') return 'Share-Auto';
-  if (leg.mode === 'cab') return 'Cab';
-  return 'Auto';
-}
-
-function getLegIcon(leg) {
-  if (leg.type === 'rail') return <Train size={13} />;
-  if (leg.mode === 'walk') return <Footprints size={13} />;
-  return <Car size={13} />;
-}
-
-// Extract display name from a stop (handles both string and {id, name} object)
-function getStopName(stop) {
-  if (typeof stop === 'string') return stop;
-  if (stop && stop.name) return stop.name;
-  return String(stop);
-}
-
-// ── Animation variants ──
-const legVariants = {
-  hidden: { opacity: 0, y: 16 },
-  visible: (i) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.08, duration: 0.35, ease: [0.4, 0, 0.2, 1] },
-  }),
-};
 
 export default function Sidebar({
   strategy, setStrategy,
   preferWalking, setPreferWalking,
   origin, setOrigin,
+  originName, setOriginName,
   destination, setDestination,
-  routeResult,
+  destinationName, setDestinationName,
   loading,
   onComputeRoute,
-  onLegClick,
   pinMode, setPinMode,
+  width,
+  onResizeStart,
 }) {
   const [originLat, setOriginLat] = useState('');
   const [originLng, setOriginLng] = useState('');
@@ -78,7 +40,7 @@ export default function Sidebar({
     }
   }, [destination]);
 
-  // ── Nominatim place search (debounced) ──
+  // ── Esri ArcGIS / Nominatim Place Search ──
   const handleSearchInput = (value, target) => {
     setSearchQuery(value);
     setSearchTarget(target);
@@ -90,29 +52,101 @@ export default function Sidebar({
     }
 
     searchTimeout.current = setTimeout(async () => {
+      let results = [];
+      const parts = value.split(',').map(p => p.trim()).filter(Boolean);
+      let attempt = 0;
+
       try {
-        // Search broadly within Maharashtra/MMR region with viewbox bias
-        const res = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(value)}&limit=8&viewbox=72.6,18.8,73.5,19.6&bounded=0&countrycodes=in`
-        );
-        const data = await res.json();
-        setSearchResults(data.map(r => ({
-          name: r.display_name.split(',').slice(0, 4).join(', '),
-          lat: parseFloat(r.lat),
-          lng: parseFloat(r.lon),
-        })));
-      } catch {
-        setSearchResults([]);
+        // Try Esri ArcGIS World Geocoding suggest API with segment splitting fallbacks
+        while (results.length === 0 && attempt < parts.length && attempt < 3) {
+          const queryToSearch = parts.slice(attempt).join(', ');
+          const res = await fetch(
+            `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/suggest?text=${encodeURIComponent(queryToSearch)}&location=73.0,19.1&distance=50000&f=json`
+          );
+          const data = await res.json();
+          if (data.suggestions && data.suggestions.length > 0) {
+            results = data.suggestions.map(s => ({
+              name: s.text,
+              magicKey: s.magicKey,
+              provider: 'arcgis'
+            }));
+          }
+          attempt++;
+        }
+      } catch (err) {
+        console.error('ArcGIS search failed, falling back to OSM:', err);
       }
+
+      // If ArcGIS returned nothing, try our segment-splitting OSM Nominatim geocoder fallback
+      if (results.length === 0) {
+        let osmData = [];
+        const parts = value.split(',').map(p => p.trim()).filter(Boolean);
+        let attempt = 0;
+
+        while (osmData.length === 0 && attempt < parts.length && attempt < 3) {
+          const queryToSearch = parts.slice(attempt).join(', ');
+          try {
+            const res = await fetch(
+              `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(queryToSearch)}&limit=10&viewbox=72.3,18.3,73.8,19.9&bounded=0&countrycodes=in`,
+              { headers: { 'User-Agent': 'TranzMetMMR-Transit-Planner-Application' } }
+            );
+            osmData = await res.json();
+          } catch (e) {
+            console.error('OSM fallback query failed:', e);
+            break;
+          }
+          attempt++;
+        }
+
+        if (osmData && osmData.length > 0) {
+          results = osmData.map(r => ({
+            name: r.display_name.split(',').slice(0, 4).join(', '),
+            lat: parseFloat(r.lat),
+            lng: parseFloat(r.lon),
+            provider: 'nominatim'
+          }));
+        }
+      }
+
+      setSearchResults(results);
     }, 400);
   };
 
-  const selectSearchResult = (result) => {
-    if (searchTarget === 'origin') {
-      setOrigin({ lat: result.lat, lng: result.lng });
+  const selectSearchResult = async (result) => {
+    if (result.provider === 'arcgis') {
+      try {
+        // Resolve coordinates using magicKey
+        const res = await fetch(
+          `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?SingleLine=${encodeURIComponent(result.name)}&magicKey=${result.magicKey}&f=json`
+        );
+        const data = await res.json();
+        if (data.candidates && data.candidates.length > 0) {
+          const candidate = data.candidates[0];
+          const coords = { lat: candidate.location.y, lng: candidate.location.x };
+          const shortName = result.name.split(',').slice(0, 3).join(', ');
+
+          if (searchTarget === 'origin') {
+            setOrigin(coords);
+            setOriginName(shortName);
+          } else {
+            setDestination(coords);
+            setDestinationName(shortName);
+          }
+        }
+      } catch (err) {
+        console.error('ArcGIS address resolution failed:', err);
+      }
     } else {
-      setDestination({ lat: result.lat, lng: result.lng });
+      // Nominatim selection
+      if (searchTarget === 'origin') {
+        setOrigin({ lat: result.lat, lng: result.lng });
+        setOriginName(result.name);
+      } else {
+        setDestination({ lat: result.lat, lng: result.lng });
+        setDestinationName(result.name);
+      }
     }
+
     setSearchQuery('');
     setSearchResults([]);
     setSearchTarget(null);
@@ -132,7 +166,10 @@ export default function Sidebar({
   };
 
   return (
-    <div className="sidebar">
+    <div className="sidebar" style={{ width }}>
+      {/* Resizable handle on the left edge */}
+      <div className="resize-handle left" onMouseDown={onResizeStart} />
+
       {/* Header / Input Section */}
       <div className="sidebar-header">
         <h2>Route Planner</h2>
@@ -145,7 +182,7 @@ export default function Sidebar({
               className="coord-input search-input"
               type="text"
               placeholder="Search a place..."
-              value={searchTarget === 'origin' ? searchQuery : (origin ? `${origin.lat.toFixed(4)}, ${origin.lng.toFixed(4)}` : '')}
+              value={searchTarget === 'origin' ? searchQuery : (originName || (origin ? `${origin.lat.toFixed(4)}, ${origin.lng.toFixed(4)}` : ''))}
               onFocus={() => { setSearchTarget('origin'); setSearchQuery(''); }}
               onChange={(e) => handleSearchInput(e.target.value, 'origin')}
             />
@@ -190,7 +227,7 @@ export default function Sidebar({
               className="coord-input search-input"
               type="text"
               placeholder="Search a place..."
-              value={searchTarget === 'destination' ? searchQuery : (destination ? `${destination.lat.toFixed(4)}, ${destination.lng.toFixed(4)}` : '')}
+              value={searchTarget === 'destination' ? searchQuery : (destinationName || (destination ? `${destination.lat.toFixed(4)}, ${destination.lng.toFixed(4)}` : ''))}
               onFocus={() => { setSearchTarget('destination'); setSearchQuery(''); }}
               onChange={(e) => handleSearchInput(e.target.value, 'destination')}
             />
@@ -273,101 +310,6 @@ export default function Sidebar({
             </>
           )}
         </button>
-      </div>
-
-      {/* Scrollable results */}
-      <div className="sidebar-content">
-        <AnimatePresence mode="wait">
-          {routeResult && (
-            <motion.div
-              key="results"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-            >
-              {/* Summary Card */}
-              <div className="route-summary">
-                <div className="route-summary-row">
-                  <span className="route-summary-label">Strategy</span>
-                  <span className="route-summary-value">{routeResult.strategy}</span>
-                </div>
-                <div className="route-summary-divider" />
-                <div className="route-summary-row">
-                  <span className="route-summary-label">Distance</span>
-                  <span className="route-summary-value">{routeResult.total_distance_km?.toFixed(2)} km</span>
-                </div>
-                <div className="route-summary-row">
-                  <span className="route-summary-label">Duration</span>
-                  <span className="route-summary-value">
-                    <Clock size={13} style={{ marginRight: 4, verticalAlign: 'middle' }} />
-                    {routeResult.total_duration_mins?.toFixed(0)} mins
-                  </span>
-                </div>
-                <div className="route-summary-divider" />
-                <div className="route-summary-row">
-                  <span className="route-summary-label">Estimated Fare</span>
-                  <span className="route-summary-value" style={{ color: 'var(--accent)' }}>
-                    {routeResult.total_fare_display || `₹${routeResult.total_fare_base}`}
-                  </span>
-                </div>
-              </div>
-
-              {/* Leg Steps */}
-              {routeResult.legs && routeResult.legs.length > 0 && (
-                <>
-                  <div className="legs-section-title">Journey Steps</div>
-                  {routeResult.legs.map((leg, i) => (
-                    <motion.div
-                      key={i}
-                      className="leg-card"
-                      custom={i}
-                      initial="hidden"
-                      animate="visible"
-                      variants={legVariants}
-                      onClick={() => onLegClick && onLegClick(leg)}
-                    >
-                      <div className="leg-card-header">
-                        <span className={`leg-type-badge ${getBadgeClass(leg)}`}>
-                          {getLegIcon(leg)}
-                          {getBadgeLabel(leg)}
-                        </span>
-                        <span className="leg-card-meta">
-                          {leg.distance_km?.toFixed(2)} km · {leg.duration_mins?.toFixed(0)} min
-                        </span>
-                      </div>
-
-                      <div className="leg-card-instructions">{leg.instructions}</div>
-
-                      {/* Rail stops chain */}
-                      {leg.stops && leg.stops.length > 1 && (
-                        <div className="leg-stops">
-                          {leg.stops.map((stop, si) => (
-                            <span key={si} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                              {si > 0 && <ChevronRight size={10} className="leg-stop-arrow" />}
-                              <span className="leg-stop-dot" />
-                              {getStopName(stop)}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </motion.div>
-                  ))}
-                </>
-              )}
-
-              {/* Fare Breakdown */}
-              <FareBreakdown routeResult={routeResult} />
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {!routeResult && !loading && (
-          <div className="no-route">
-            <MapPin size={32} style={{ color: 'var(--text-muted)' }} />
-            <p>Search for a place, drop pins on the map, or enter coordinates manually.</p>
-          </div>
-        )}
       </div>
     </div>
   );

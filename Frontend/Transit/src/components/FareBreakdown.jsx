@@ -26,14 +26,22 @@ export default function FareBreakdown({ routeResult }) {
   // Collect unique fare entries
   const fareEntries = [];
   let totalFare = 0;
+  let trainTicketAdded = false;
 
   routeResult.legs.forEach((leg) => {
     const fare = typeof leg.fare === 'object' ? leg.fare.base : leg.fare;
     if (fare > 0) {
-      const mode = leg.mode || leg.train_name || 'train';
-      const label = leg.type === 'rail' ? 'Local Train' : getModeLabel(leg.mode);
-      fareEntries.push({ label, fare, mode: leg.mode || 'rail' });
-      totalFare += fare;
+      if (leg.type === 'rail') {
+        if (!trainTicketAdded) {
+          fareEntries.push({ label: 'Local Train Ticket', fare, mode: 'rail' });
+          totalFare += fare;
+          trainTicketAdded = true;
+        }
+      } else {
+        const label = getModeLabel(leg.mode);
+        fareEntries.push({ label, fare, mode: leg.mode });
+        totalFare += fare;
+      }
     }
   });
 
