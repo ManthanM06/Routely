@@ -1,0 +1,9 @@
+{
+  "motorKmh": 20.8,
+  "am": {"start":7,"end":11,"kmh":18.5},
+  "pm": {"start":17,"end":21,"kmh":16.9},
+  "walkKmh": 5,
+  "arterialMultiplier": 1.5,
+  "autoExclusionPolygon": [[72.77,18.88],[72.88,18.88],[72.89,19.045],[72.862,19.046],[72.836,19.044],[72.77,19.044]],
+  "boundarySource": "Approximate South Mumbai study boundary. Replace with surveyed boundary before operational use."
+}

@@ -65,3 +65,8 @@ test('operator-specific bus confidence and BEST pass products', () => {
   assert.deepEqual(busFare({operator:'TMT',distanceKm:6}),{fare:15,fareConfidence:'estimated'});
   assert.equal(busFare({operator:'BEST',pass:'student60'}).fare,200);
 });
+
+test('fractional-paise lower surge bound and journeys beyond published rail table',()=>{
+  assert.ok(aggregatorFare({distanceKm:1,localHour:9,surge:0}).surgeModel.fare>=.75*65.7);
+  assert.equal(railFare({distanceKm:151}).fareConfidence,'estimated');
+});

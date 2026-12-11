@@ -1,0 +1,34 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const app=require('../index');
+test('HTTP contract: compatibility, planning, fares, overlays and delay validation',async t=>{
+  const server=app.listen(0,'127.0.0.1');
+  await new Promise(resolve=>server.once('listening',resolve));
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const root='http://127.0.0.1:'+server.address().port;
+  const post=(path,value)=>fetch(root+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(value)});
+  const stations=await(await fetch(root+'/api/v1/stations')).json();
+  assert.equal(Object.keys(stations).length,116);
+  const od={origin:stations.DI.coordinates,destination:stations.ADH.coordinates};
+  for(const path of ['/api/route','/api/v1/route']) assert.ok((await(await post(path,od)).json()).legs.length);
+  assert.equal((await post('/api/v2/plan',{...od,departureTime:30600,unexpected:true})).status,400);
+  const result=await(await post('/api/v2/plan',{...od,departureTime:30600})).json();
+  assert.ok(result.itineraries[0].routeCard);
+  assert.ok(result.pricing.surgeModel);
+  const quote=await(await post('/api/v2/fares/estimate',{kind:'bus',operator:'BEST',ac:true,distanceKm:50.1,concession:true})).json();
+  assert.equal(quote.fare,35);
+  const event={type:'suspension',line:'Central',start:0,end:3600,stops:[]};
+  assert.equal((await post('/api/v2/disruptions',{events:[event]})).status,200);
+  assert.deepEqual((await(await fetch(root+'/api/v2/disruptions')).json()).events,[event]);
+  assert.equal((await post('/api/v2/telemetry/delay',{trip:'missing',stopIndex:0,seconds:60})).status,400);
+  assert.equal((await post('/api/v2/telemetry/delay',{trip:'W-SLOW-DN-0800',stopIndex:0,seconds:60})).status,200);
+});
+
+test('in-process v2 query cannot use fetch or open a network socket',t=>{
+  const sockets=t.mock.method(require('node:net').Socket.prototype,'connect',()=>{throw Error('outbound socket');});
+  const fetch=t.mock.method(globalThis,'fetch',()=>{throw Error('outbound fetch');});
+  const stations=require('../data/stations.json');
+  const table=require('../core/timetable').legacySchedule(stations,require('../data/trains.json'));
+  const planner=new (require('../core/planner').Planner)(table,new (require('../core/roads').RoadRouter)());
+  assert.ok(planner.plan({origin:stations.DI.coordinates,destination:stations.ADH.coordinates,departureTime:30600}).length);
+  assert.equal(sockets.mock.callCount()+fetch.mock.callCount(),0);
+});

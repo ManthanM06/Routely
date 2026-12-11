@@ -25,7 +25,7 @@ class Planner {
       else if(mode!=='walk') fare=meteredFare({mode:mode==='auto'?'auto':'taxi',distanceKm:d,localHour:hour});
       if(fare===null) return null;
       return extend(label,{mode,start:label.arrivalTime,end:label.arrivalTime+Math.ceil(road.duration_mins*60),fare,
-        distanceKm:d,geometry:road.geometry,exertion:mode==='walk'?d*1000:0});
+        distanceKm:d,geometry:road.geometry,sidewalkQuality:road.sidewalkQuality,exertion:mode==='walk'?d*1000:0});
     };
     for(const mode of ['walk','auto','cab']){const l=street(base,origin,destination,mode);if(l) insert(front,l);}
     let previous=new Map();
@@ -60,11 +60,11 @@ class Planner {
             distance+=meters(a,b)/1000;
             if(event.skipped) continue;
             const end=table.arrivals[trip.offset+j]+(event.delay||0);
-            const fare=trip.type==='metro'?metroFare({line:trip.line,distanceKm:distance,from:table.stops[seq[i]].name,to:b.name}).fare:
-              trip.type==='bus'?busFare({operator:trip.operator,distanceKm:distance}).fare:railFare({distanceKm:distance,travelClass:/ac/i.test(trip.type)?'ac':'second'}).fare;
+            const ticket=trip.type==='metro'?metroFare({line:trip.line,distanceKm:distance,from:table.stops[seq[i]].name,to:b.name}):
+              trip.type==='bus'?busFare({operator:trip.operator,distanceKm:distance}):railFare({distanceKm:distance,travelClass:/ac/i.test(trip.type)?'ac':'second'});
             for(const l of boarding){
               if(l.arrivalTime>depart || end<depart) continue;
-              const ride=extend(l,{mode:trip.type,direction:trip.direction,load:trip.load,line:trip.line,trip:trip.id,from:table.stops[seq[i]].id,to:b.id,start:depart,end,fare,change:round>1});
+              const ride=extend(l,{mode:trip.type,direction:trip.direction,load:trip.load,line:trip.line,trip:trip.id,from:table.stops[seq[i]].id,to:b.id,start:depart,end,fare:ticket.fare,fareConfidence:ticket.fareConfidence,change:round>1});
               if(!front.some(d=>dominates(d,ride))) put(next,seq[j],ride);
             }
           }

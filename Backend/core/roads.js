@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const v8 = require('node:v8');
 const KDBush = require('kdbush').default;
+const profile=require('../config/road-profile.mmr.json');
 const rad = Math.PI / 180;
 const flags = { walk:1, motor:2, autoBan:4, arterial:8, oneWay:16, sidewalk:32, stairs:64, flood:128 };
 function meters(a,b) {
@@ -15,6 +16,7 @@ class SpatialIndex {
     this.index.finish();
   }
   nearest(p,k=1) {
+    if (!Number.isFinite(p.lat) || !Number.isFinite(p.lng)) throw new RangeError('Invalid coordinates');
     if (!this.points.length) return [];
     let radius = 100;
     for (;;) {
@@ -39,11 +41,16 @@ function csr(points, edges) {
       if(d>65535) throw new RangeError('Split road segment before compilation');
       return d;
     }), edgeMetaBitmask:Uint16Array.from(edges,e=>e.flags),
-    dynamicWeight:Float32Array.from(edges,e=>e.flags & flags.arterial ? 1.5 : 1)};
+    dynamicWeight:Float32Array.from(edges,e=>e.flags & flags.arterial ? profile.arterialMultiplier : 1)};
 }
 function south(p) {
-  // Approximate city boundary south of the Bandra/Sion approaches.
-  return p.lat<19.045 && p.lat>18.88 && p.lng>72.77 && p.lng<72.89;
+  let inside=false;
+  const ring=profile.autoExclusionPolygon;
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+    const [xi,yi]=ring[i],[xj,yj]=ring[j];
+    if((yi>p.lat)!==(yj>p.lat) && p.lng<(xj-xi)*(p.lat-yi)/(yj-yi)+xi) inside=!inside;
+  }
+  return inside;
 }
 class RoadRouter {
   constructor(graph) {
@@ -65,11 +72,28 @@ class RoadRouter {
   route(start,end,mode,hour=12) {
     const walk=mode==='walk', auto=mode.startsWith('auto');
     if(auto && (south(start)||south(end))) return null;
-    const speed=walk?5:hour>=7&&hour<11?18.5:hour>=17&&hour<21?16.9:20.8;
+    const speed=walk?profile.walkKmh:hour>=profile.am.start&&hour<profile.am.end?profile.am.kmh:hour>=profile.pm.start&&hour<profile.pm.end?profile.pm.kmh:profile.motorKmh;
     const result=(coords,d,w)=>({success:!!this.graph,isFallback:!this.graph,mode,
       geometry:{type:'LineString',coordinates:coords.map(p=>[p.lng,p.lat])},distance_km:d/1000,duration_mins:w*.06/speed});
     if(!this.graph) return result([start,end],meters(start,end),meters(start,end));
-    const a=this.index.nearest(start)[0], b=this.index.nearest(end)[0];
+    const usable=e=>{
+      const mask=this.graph.edgeMetaBitmask[e];
+      return (mask & (walk?flags.walk:flags.motor)) && !(auto && mask & flags.autoBan);
+    };
+    const snap=(p,inbound)=>{
+      for(const candidate of this.index.nearest(p,32)){
+        const id=candidate.id;
+        if(inbound){
+          if(this.incoming[id].some(([,e])=>usable(e))) return candidate;
+        }else{
+          for(let e=this.graph.headOffsets[id];e<this.graph.headOffsets[id+1];e++) if(usable(e)) return candidate;
+        }
+        // A wrong-way endpoint already on the graph must not teleport to the next junction.
+        if(candidate.d<1) break;
+      }
+      return null;
+    };
+    const a=snap(start,false), b=snap(end,true);
     if(!a || !b) return null;
     const g=this.graph, pts=this.index.points;
     const side=(id)=>({cost:new Map([[id,0]]),parent:new Map(),open:new Set([id])});
@@ -98,13 +122,13 @@ class RoadRouter {
     }
     if(a.id===b.id){best=0;meeting=a.id;}
     if(meeting===undefined) return null;
-    let distance=a.d+b.d;
+    let distance=a.d+b.d, sidewalkMeters=0;
     const paths=sides.map(side=>{
       let u=meeting; const ids=[];
-      while(side.parent.has(u)){const [v,e]=side.parent.get(u);ids.push(v);distance+=g.edgeDistMeters[e];u=v;}
+      while(side.parent.has(u)){const [v,e]=side.parent.get(u);ids.push(v);distance+=g.edgeDistMeters[e];if(g.edgeMetaBitmask[e]&flags.sidewalk) sidewalkMeters+=g.edgeDistMeters[e];u=v;}
       return ids;
     });
-    return result([start,...[...paths[0].reverse(),meeting,...paths[1]].map(i=>pts[i]),end],distance,best+a.d+b.d);
+    return {...result([start,...[...paths[0].reverse(),meeting,...paths[1]].map(i=>pts[i]),end],distance,best+a.d+b.d),sidewalkQuality:distance?sidewalkMeters/distance:1};
   }
 }
 module.exports={RoadRouter,SpatialIndex,csr,meters,flags,south};

@@ -1,0 +1,26 @@
+{
+  "source": "synthetic station-centred CSR",
+  "seed": 12345,
+  "legacy": {
+    "queries": 1000,
+    "emptyResults": 0,
+    "p50Ms": 3.717228999999861,
+    "p95Ms": 8.141098000000056,
+    "peakRssMiB": 133.22265625,
+    "meanReturnedItineraries": 1,
+    "affectedQueries": 987,
+    "rerouted": 0,
+    "rerouteSuccessRate": null
+  },
+  "v2": {
+    "queries": 1000,
+    "emptyResults": 0,
+    "p50Ms": 2.962778000000071,
+    "p95Ms": 5.480399000000034,
+    "peakRssMiB": 144.14453125,
+    "meanReturnedItineraries": 5.407,
+    "affectedQueries": 901,
+    "rerouted": 901,
+    "rerouteSuccessRate": 1
+  }
+}

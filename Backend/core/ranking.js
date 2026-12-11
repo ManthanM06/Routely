@@ -6,6 +6,8 @@ function comparisons(distanceKm,hour,{tod=1,rain=1,disruption=1,passPerRide=null
 function rank(front,persona,departure){
   const weights=presets[persona];
   if(!weights) throw RangeError('Unknown persona');
+  const quickest=front.reduce((best,l)=>Math.min(best,l.arrivalTime),Infinity);
+  const cheapest=front.reduce((best,l)=>Math.min(best,l.monetaryFare),Infinity);
   return front.map(label=>{
     let minutes=(label.arrivalTime-departure)/60;
     let exertion=label.physicalExertion;
@@ -25,7 +27,7 @@ function rank(front,persona,departure){
     }
     const gc=minutes*weights.time+label.monetaryFare*weights.rupees+label.transfers*weights.transfer+exertion*weights.walkMeter;
     const duration=Math.ceil((label.arrivalTime-departure)/60);
-    return {...label,generalizedCost:gc,advisories,routeCard:`${duration} min · ₹${label.monetaryFare} · ${label.transfers} transfers · ${Math.round(label.physicalExertion)} m on foot`};
+    return {...label,generalizedCost:gc,advisories,routeCard:`${duration} min · ₹${label.monetaryFare} · ${label.transfers} transfers · ${Math.round(label.physicalExertion)} m on foot · ${Math.ceil((label.arrivalTime-quickest)/60)} min above fastest · ₹${(label.monetaryFare-cheapest).toFixed(2)} above cheapest`};
   }).sort((a,b)=>a.generalizedCost-b.generalizedCost);
 }
 module.exports={rank,comparisons};

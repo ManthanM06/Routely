@@ -27,18 +27,46 @@ function compileTimetable(stops,trips,transfers=[]) {
     departures:Int32Array.from(departures),index:new SpatialIndex(stops)};
 }
 function seconds(text){const [h,m,s=0]=text.split(':').map(Number);return h*3600+m*60+s;}
-function fromGTFS(feed) {
-  const {stops,routes,calendar}=feed.metadata;
-  return compileTimetable(Object.values(stops).map(s=>({id:s.stop_id,name:s.stop_name,lat:+s.stop_lat,lng:+s.stop_lon})),
-    feed.trips.map(t=>({id:t.trip_id,line:t.route_id,type:routes[t.route_id].route_type==='3'?'bus':'rail',
-      operator:routes[t.route_id].agency_id,calendar:calendar[t.service_id],
-      times:t.times.map(([stop,a,d])=>({stop,arrival:seconds(a),departure:seconds(d)}))})));
+function hubTransfers(stops, explicit) {
+  const hubs=['dadar','ghatkopar','kurla','thane','andheri','borivali','vashi','panvel'];
+  const shortcuts=explicit.slice();
+  const seen=new Set(explicit.map(e=>JSON.stringify([e.from,e.to])));
+  for(const hub of hubs){
+    const nearby=stops.filter(s=>s.name?.toLowerCase().split(/[^a-z]+/).includes(hub));
+    for(const a of nearby)for(const b of nearby){
+      const key=JSON.stringify([a.id,b.id]);
+      if(a.id===b.id || seen.has(key))continue;
+      const distance=meters(a,b);
+      if(distance>800)continue;
+      shortcuts.push({from:a.id,to:b.id,meters:distance,seconds:Math.max(60,Math.ceil(distance/1.1)),estimated:true});
+      seen.add(key);
+    }
+  }
+  return shortcuts;
 }
+function fromFeeds(feeds, transfers=[]) {
+  const combinedStops=[], combinedTrips=[];
+  for(const feed of feeds){
+    const {stops,routes,calendar,namespace}=feed.metadata;
+    const prefix=id=>feeds.length===1?id:namespace+':'+id;
+    for(const s of Object.values(stops)) combinedStops.push({id:prefix(s.stop_id),name:s.stop_name,lat:+s.stop_lat,lng:+s.stop_lon,
+      feeder:s.feeder==='1'});
+    for(const t of feed.trips){
+      const route=routes[t.route_id];
+      const type=route.route_type==='3'?'bus':route.route_type==='1'?'metro':t.train_type||'rail';
+      const line=type==='metro'?route.route_short_name:t.line||t.route_id;
+      combinedTrips.push({id:prefix(t.trip_id),line,type,operator:route.agency_id,direction:t.direction,
+        calendar:calendar[t.service_id],times:t.times.map(([stop,a,d])=>({stop:prefix(stop),arrival:seconds(a),departure:seconds(d)}))});
+    }
+  }
+  return compileTimetable(combinedStops,combinedTrips,hubTransfers(combinedStops,transfers));
+}
+function fromGTFS(feed){return fromFeeds([feed]);}
 function legacySchedule(stations,trains) {
   const stops=Object.values(stations).map(s=>({id:s.id,name:s.name,...s.coordinates}));
   const trips=trains.map(t=>{
     let now=seconds(t.start_time);
-    return {id:t.train_id,line:t.line,type:t.train_type,times:t.stations_halted.filter(id=>stations[id]).map((stop,i)=>{
+    return {id:t.train_id,line:t.line,type:t.train_type,direction:t.train_id.includes('-UP-')?'inbound':'outbound',times:t.stations_halted.filter(id=>stations[id]).map((stop,i)=>{
       if(i) now+=t.train_type==='fast'?420:240;
       return {stop,arrival:now,departure:now};
     })};
@@ -49,4 +77,4 @@ function legacySchedule(stations,trains) {
     transfers.push({from:a.id,to:b.id,seconds:Math.max(60,Math.ceil(meters(a,b)/1.1)),meters:meters(a,b)});
   return compileTimetable(stops,trips,transfers);
 }
-module.exports={compileTimetable,fromGTFS,legacySchedule};
+module.exports={compileTimetable,fromGTFS,fromFeeds,legacySchedule};

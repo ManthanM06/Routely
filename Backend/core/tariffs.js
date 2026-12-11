@@ -40,13 +40,14 @@ function railFare({ distanceKm, travelClass = 'second', child = false, digital =
   cidcoApplicable = false, cidcoSurcharge }) {
   const rules = tariffs.rail;
   const column = rules.classes.indexOf(travelClass);
-  const row = rules.fares[Math.max(0, Math.ceil(distanceKm / rules.slabKm) - 1)];
+  const slab = Math.max(0, Math.ceil(distanceKm / rules.slabKm) - 1);
+  const row = rules.fares[Math.min(slab,rules.fares.length-1)];
   if (!Number.isFinite(distanceKm) || distanceKm < 0 || !row || column < 0) throw new RangeError('Outside rail table');
   if (cidcoApplicable && !(Number.isFinite(cidcoSurcharge) && cidcoSurcharge >= 0)) throw new RangeError('CIDCO surcharge required');
   const base = row[column];
   const ticket = child ? Math.max(rules.fares[0][column], base * rules.childFraction) : base;
   const gross = ticket + (cidcoApplicable ? cidcoSurcharge : 0);
-  return { fare: Math.round(gross * (digital ? 1 - rules.digitalDiscount : 1) * 100) / 100, cidcoApplicable };
+  return { fare: Math.round(gross * (digital ? 1 - rules.digitalDiscount : 1) * 100) / 100, cidcoApplicable, fareConfidence: slab >= rules.fares.length ? "estimated" : "official" };
 }
 
 function seasonFare({ monthlyFare, period, student = false }) {
@@ -71,7 +72,7 @@ function aggregatorFare({ distanceKm, localHour, tier = 0, surge = 1, convenienc
   if (!Number.isInteger(tier) || !rules.tiers[tier] || ![surge, convenienceMultiplier].every(Number.isFinite)) throw new RangeError('Invalid aggregator inputs');
   const base = Math.max(rules.minimumKm, distanceKm) * tariffs.meter.taxi.perKm * rules.tiers[tier];
   const quote = (factor, share) => {
-    const paise = Math.floor(base * factor * 100 + 1e-8);
+    const paise = factor === rules.minSurge ? Math.ceil(base * factor * 100 - 1e-8) : Math.floor(base * factor * 100 + 1e-8);
     return {fare:paise / 100, driverAmount:Math.ceil(paise * share - 1e-8) / 100};
   };
   const surgeModel = quote(Math.max(rules.minSurge, Math.min(rules.maxSurge, surge)), rules.surgeDriverShare);

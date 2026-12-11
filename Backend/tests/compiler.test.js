@@ -18,3 +18,13 @@ test('offline compiler orders stops, retains service days and reproduces artifac
   assert.deepEqual(trips[0].times.map(row=>row[0]),['A','B']);
   assert.equal(trips[0].times[0][1],'25:00:00');
 });
+
+test('merged rail and metro feeds get namespaced stops and local interchange shortcuts',()=>{
+  const feed=(namespace,type)=>({metadata:{namespace,calendar:{},stops:{A:{stop_id:'A',stop_name:'Dadar',stop_lat:19.01,stop_lon:72.84},
+    B:{stop_id:'B',stop_name:'Terminal',stop_lat:19.10,stop_lon:72.85}},routes:{R:{route_type:type,route_short_name:'3'}}},
+    trips:[{trip_id:'T',route_id:'R',times:[['A','08:30','08:30'],['B','08:45','08:45']]}]});
+  const t=require('../core/timetable').fromFeeds([feed('CR','2'),feed('Aqua','1')]);
+  assert.deepEqual(t.stops.map(s=>s.id),['CR:A','CR:B','Aqua:A','Aqua:B']);
+  assert.ok(t.shortcuts[0].some(e=>e.to===2));
+  assert.ok(t.routes.some(r=>r.trips[0].type==='metro'));
+});

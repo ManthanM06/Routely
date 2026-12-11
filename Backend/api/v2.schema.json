@@ -1,0 +1,517 @@
+{
+  "plan": {
+    "type": "object",
+    "properties": {
+      "origin": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lng": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "additionalProperties": false
+      },
+      "destination": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lng": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "additionalProperties": false
+      },
+      "departureTime": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 172800
+      },
+      "date": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "persona": {
+        "enum": [
+          "daily_commuter",
+          "student_budget",
+          "elderly_mobility"
+        ]
+      },
+      "pricing": {
+        "type": "object",
+        "properties": {
+          "tod": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "rain": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "disruption": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "passPerRide": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "origin",
+      "destination",
+      "departureTime"
+    ],
+    "additionalProperties": false
+  },
+  "disruptions": {
+    "type": "object",
+    "properties": {
+      "events": {
+        "type": "array",
+        "maxItems": 256,
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "enum": [
+                "diversion",
+                "suspension",
+                "flood"
+              ]
+            },
+            "line": {
+              "type": "string",
+              "minLength": 1
+            },
+            "stops": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "depthMm": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "date": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "start": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 172800
+            },
+            "end": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 172800
+            }
+          },
+          "required": [
+            "type",
+            "line",
+            "start",
+            "end",
+            "stops"
+          ],
+          "additionalProperties": false,
+          "if": {
+            "properties": {
+              "type": {
+                "const": "flood"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "depthMm"
+            ]
+          }
+        }
+      }
+    },
+    "required": [
+      "events"
+    ],
+    "additionalProperties": false
+  },
+  "delay": {
+    "type": "object",
+    "properties": {
+      "trip": {
+        "type": "string",
+        "minLength": 1
+      },
+      "stopIndex": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 65535
+      },
+      "seconds": {
+        "type": "integer",
+        "minimum": -32767,
+        "maximum": 32767
+      }
+    },
+    "required": [
+      "trip",
+      "stopIndex",
+      "seconds"
+    ],
+    "additionalProperties": false
+  },
+  "fares": {
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "rail"
+            ]
+          },
+          "distanceKm": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "travelClass": {
+            "enum": [
+              "second",
+              "first",
+              "ac"
+            ]
+          },
+          "digital": {
+            "type": "boolean"
+          },
+          "child": {
+            "type": "boolean"
+          },
+          "cidcoApplicable": {
+            "type": "boolean"
+          },
+          "cidcoSurcharge": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "kind",
+          "distanceKm"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "metro"
+            ]
+          },
+          "line": {
+            "enum": [
+              "1",
+              "2A",
+              "7",
+              "9",
+              "2B",
+              "3",
+              "NM1"
+            ]
+          },
+          "distanceKm": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pwd": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "line",
+          "distanceKm"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "bus"
+            ]
+          },
+          "operator": {
+            "enum": [
+              "BEST",
+              "TMT",
+              "KDMT",
+              "NMMT"
+            ]
+          },
+          "distanceKm": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "ac": {
+            "type": "boolean"
+          },
+          "concession": {
+            "type": "boolean"
+          },
+          "outerToll": {
+            "type": "boolean"
+          },
+          "pass": {
+            "enum": [
+              "student60",
+              "monthly",
+              "daily"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "operator"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "meter"
+            ]
+          },
+          "mode": {
+            "enum": [
+              "auto",
+              "taxi"
+            ]
+          },
+          "distanceKm": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "localHour": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 23
+          },
+          "idleMinutes": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1440
+          },
+          "ac": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "mode",
+          "distanceKm",
+          "localHour"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "comparison"
+            ]
+          },
+          "distanceKm": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "localHour": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 23
+          },
+          "pricing": {
+            "type": "object",
+            "properties": {
+              "tod": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "rain": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "disruption": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "passPerRide": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100000
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "kind",
+          "distanceKm",
+          "localHour"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "season"
+            ]
+          },
+          "monthlyFare": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "period": {
+            "enum": [
+              "MST",
+              "QST",
+              "HST",
+              "YST"
+            ]
+          },
+          "student": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "monthlyFare",
+          "period"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "shareAuto"
+            ]
+          },
+          "distanceKm": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "corridorActive": {
+            "type": "boolean"
+          },
+          "autoAllowed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "distanceKm",
+          "corridorActive",
+          "autoAllowed"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "distanceKm",
+          "localHour"
+        ],
+        "properties": {
+          "kind": {
+            "const": "aggregator"
+          },
+          "distanceKm": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "localHour": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 23
+          },
+          "tier": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "surge": {
+            "type": "number"
+          },
+          "convenienceMultiplier": {
+            "type": "number"
+          }
+        }
+      }
+    ]
+  }
+}

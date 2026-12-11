@@ -30,12 +30,12 @@ app.get("/", (req, res) => {
 });
 
 // GET /api/stations - Returns all stations data with coordinates for the map
-app.get("/api/stations", (req, res) => {
+app.get(["/api/stations","/api/v1/stations"], (req, res) => {
   res.json(stations);
 });
 
 // POST /api/route - Computes the optimal multi-modal route
-app.post("/api/route", async (req, res) => {
+app.post(["/api/route","/api/v1/route"], async (req, res) => {
   const { origin, destination, strategy, preferWalking } = req.body;
 
   if (!origin || !origin.lat || !origin.lng || !destination || !destination.lat || !destination.lng) {
@@ -51,7 +51,16 @@ app.post("/api/route", async (req, res) => {
   }
 });
 
-app.listen(port, () => {
+const { legacySchedule } = require('./core/timetable');
+const { SpatialIndex } = require('./core/roads');
+const fs = require('node:fs');
+const table = process.env.MMR_TIMETABLE
+  ? require('node:v8').deserialize(fs.readFileSync(process.env.MMR_TIMETABLE))
+  : legacySchedule(stations,trains);
+if (!table.index) table.index = new SpatialIndex(table.stops);
+app.use('/api/v2',require('./api/v2')(table,router.roads));
+module.exports = app;
+if (require.main === module) app.listen(port, () => {
   console.log(`Server running on port: ${port}`);
   console.log(`http://localhost:${port}`);
 });
