@@ -49,12 +49,12 @@ class Planner {
         for(let i=0;i<seq.length-1;i++){
           const boarding=previous.get(seq[i]);
           if(!boarding) continue;
-          const state=overlay.state?.(trip,i,seq,table)||{};
+          const state=overlay.state?.(trip,i,seq,table,date)||{};
           if(state.skipped || state.closed) continue;
           const depart=table.departures[trip.offset+i]+(state.delay||0);
           let distance=0;
           for(let j=i+1;j<seq.length;j++){
-            const event=overlay.state?.(trip,j,seq,table)||{};
+            const event=overlay.state?.(trip,j,seq,table,date)||{};
             if(event.closed) break;
             const a=table.stops[seq[j-1]],b=table.stops[seq[j]];
             distance+=meters(a,b)/1000;
@@ -64,7 +64,7 @@ class Planner {
               trip.type==='bus'?busFare({operator:trip.operator,distanceKm:distance}).fare:railFare({distanceKm:distance,travelClass:/ac/i.test(trip.type)?'ac':'second'}).fare;
             for(const l of boarding){
               if(l.arrivalTime>depart || end<depart) continue;
-              const ride=extend(l,{mode:trip.type,line:trip.line,trip:trip.id,from:table.stops[seq[i]].id,to:b.id,start:depart,end,fare,change:round>1});
+              const ride=extend(l,{mode:trip.type,direction:trip.direction,load:trip.load,line:trip.line,trip:trip.id,from:table.stops[seq[i]].id,to:b.id,start:depart,end,fare,change:round>1});
               if(!front.some(d=>dominates(d,ride))) put(next,seq[j],ride);
             }
           }
