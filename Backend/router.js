@@ -1,3 +1,5 @@
+const tariff = require('./core/tariffs');
+const pricing = require('./config/tariffs.mmr.2026.json');
 /**
  * ============================================================================
  *               TRANZMETMMR MULTI-MODAL ROUTING ENGINE (router.js)
@@ -116,51 +118,18 @@ class MMRMultiModalRouter {
    * Calculates how many rupees you need to pay for riding on streets!
    */
   calculateStreetFare(distanceKm, durationMins, mode) {
-    if (mode === 'walk') {
-      return 0; // Walking is free! Zero rupees! 🚶‍♂️💸
-    }
-
-    if (mode === 'auto-sharing') {
-      // Shared Auto: Flat rate per passenger, usually ₹20 or ₹25 depending on distance!
-      // This is a great way to save money when traveling.
-      if (distanceKm <= 3) return 20;
-      if (distanceKm <= 5) return 25;
-      return 30;
-    }
-
-    if (mode === 'auto') {
-      // Auto-Rickshaw: ₹26 base for the first 1.5 km, and then ₹18 for every extra km!
-      if (distanceKm <= 1.5) {
-        return 26;
-      }
-      return 26 + (distanceKm - 1.5) * 18;
-    }
-
+    const localHour = 12; // Legacy requests omit departure time. Quote daytime fares.
+    if (mode === 'auto-sharing') return tariff.shareAutoFare({distanceKm, corridorActive:true, autoAllowed:true});
+    if (mode === 'auto') return tariff.meteredFare({mode, distanceKm, localHour});
     if (mode === 'cab') {
-      // Ola / Uber Cab: ₹45 base + ₹10 per km + ₹2 per minute of travel!
-      const baseFare = 45 + (distanceKm * 10) + (durationMins * 2);
-      // Cabs have dynamic pricing, so we return a range (e.g. ₹220 - ₹280)
-      const minFare = Math.max(0, Math.round(baseFare * 0.85));
-      const maxFare = Math.round(baseFare * 1.15);
-      return { base: baseFare, min: minFare, max: maxFare };
+      const quote = surge => tariff.aggregatorFare({distanceKm, localHour, surge}).surgeModel.fare;
+      return {base:quote(1), min:quote(pricing.aggregator.minSurge), max:quote(pricing.aggregator.maxSurge)};
     }
-
     return 0;
   }
 
-  /**
-   * 🎫 Local Train Ticket Fare Calculator
-   * Fares on Mumbai Local Trains scale based on distance brackets:
-   * - Under 10 km: ₹10
-   * - 10 km to 20 km: ₹15
-   * - 20 km to 35 km: ₹20
-   * - More than 35 km: ₹25
-   */
   calculateTrainFare(distanceKm) {
-    if (distanceKm <= 10) return 10;
-    if (distanceKm <= 20) return 15;
-    if (distanceKm <= 35) return 20;
-    return 25; // Maximum second class local fare bracket
+    return tariff.railFare({distanceKm}).fare;
   }
 
   /**

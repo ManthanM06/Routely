@@ -1,0 +1,20 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const {execFileSync} = require('node:child_process');
+test('offline compiler orders stops, retains service days and reproduces artifact bytes', t => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'transit-fixture-'));
+  t.after(() => fs.rmSync(tmp,{recursive:true,force:true}));
+  const file = path.join(tmp,'feed.json');
+  const args = [path.resolve(__dirname,'../../scripts/compile-transit.py'),path.join(__dirname,'fixtures/gtfs'),'fixture',file];
+  execFileSync('python3',args);
+  const first = fs.readFileSync(file,'utf8');
+  execFileSync('python3',args);
+  assert.equal(fs.readFileSync(file,'utf8'),first);
+  const {trips,metadata} = JSON.parse(first);
+  assert.equal(metadata.calendar.weekday.sunday,'0');
+  assert.deepEqual(trips[0].times.map(row=>row[0]),['A','B']);
+  assert.equal(trips[0].times[0][1],'25:00:00');
+});
