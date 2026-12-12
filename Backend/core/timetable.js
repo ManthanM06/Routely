@@ -45,11 +45,11 @@ function hubTransfers(stops, explicit) {
   }
   return shortcuts;
 }
-function fromFeeds(feeds, transfers=[]) {
-  const combinedStops=[], combinedTrips=[];
+function fromFeeds(feeds, transfers=[], generated) {
+  const combinedStops=generated?.stops||[], combinedTrips=generated?.trips||[];
   for(const feed of feeds){
     const {stops,routes,calendar,namespace}=feed.metadata;
-    const prefix=id=>feeds.length===1?id:namespace+':'+id;
+    const prefix=id=>feeds.length===1 && !generated?id:namespace+':'+id;
     for(const s of Object.values(stops)) combinedStops.push({id:prefix(s.stop_id),name:s.stop_name,lat:+s.stop_lat,lng:+s.stop_lon,
       feeder:s.feeder==='1'});
     for(const t of feed.trips){

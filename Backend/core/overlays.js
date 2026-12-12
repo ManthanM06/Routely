@@ -6,6 +6,7 @@ class Overlays {
   report(id,index,seconds){
     const trip=this.trips.get(id);
     if(!trip || !Number.isInteger(index)||index<0||index>=trip.length||!Number.isInteger(seconds)||Math.abs(seconds)>32767)throw RangeError('Invalid delay report');
+    this.hasReports=true;
     for(let i=index;i<trip.length;i++) this.offsets[trip.offset+i]=Math.round(seconds*.85**(i-index));
   }
   state(trip,i,seq,table,date){

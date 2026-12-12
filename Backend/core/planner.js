@@ -16,9 +16,14 @@ class Planner {
   constructor(table,roads){this.table=table;this.roads=roads;}
   plan({origin,destination,departureTime,k=3,maxBoardings=4,date},overlay={}) {
     const table=this.table,front=[],base={arrivalTime:departureTime,monetaryFare:0,transfers:0,physicalExertion:0,legs:[]};
+    const paths=new Map();
     const street=(label,start,end,mode,feeder=false)=>{
       const hour=Math.floor(label.arrivalTime/3600)%24;
-      const road=this.roads.route(start,end,mode,hour);
+      if(mode==='auto-sharing' && (!feeder || hour<6 || hour>=23)) return null;
+      const profile=mode==='auto-sharing'?'auto':mode;
+      const key=JSON.stringify([start.id,end.id,profile,profile==='walk'?0:hour]);
+      if(!paths.has(key)) paths.set(key,this.roads.route(start,end,profile,hour));
+      const road=paths.get(key);
       if(!road) return null;
       const d=road.distance_km;
       let fare=0;
@@ -29,6 +34,7 @@ class Planner {
         distanceKm:d,geometry:road.geometry,sidewalkQuality:road.sidewalkQuality,exertion:mode==='walk'?d*1000:0});
     };
     for(const mode of ['walk','auto','cab']){const l=street(base,origin,destination,mode);if(l) insert(front,l);}
+    if(table.modelled && departureTime<4*3600) return front;
     let previous=new Map();
     const put=(bags,id,label)=>{if(!bags.has(id))bags.set(id,[]);return insert(bags.get(id),label,canReplace);};
     for(const {id} of table.index.nearest(origin,k)) {
@@ -41,33 +47,56 @@ class Planner {
     const exit=new Set(table.index.nearest(destination,k).map(s=>s.id));
     for(let round=1;round<=maxBoardings && previous.size;round++){
       const next=new Map();
-      for(const route of table.routes) for(const trip of route.trips){
-        if(date && trip.calendar){
-          const day=date.replaceAll('-',''),weekday=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'][new Date(date+'T00:00:00Z').getUTCDay()];
-          if(day<trip.calendar.start_date||day>trip.calendar.end_date||trip.calendar[weekday]!=='1') continue;
-        }
-        const seq=route.seq;
+      for(const route of table.routes) {
+        const {seq,trips}=route;
+        const dynamic=overlay.hasReports || overlay.events?.some(e=>e.line===trips[0].line);
+        const suspended=overlay.events?.some(e=>e.type==='suspension' && e.line===trips[0].line &&
+          (!e.date||e.date===date) && e.start===0 && e.end>=172800);
+        if(suspended) continue;
         for(let i=0;i<seq.length-1;i++){
           const boarding=previous.get(seq[i]);
           if(!boarding) continue;
-          const state=overlay.state?.(trip,i,seq,table,date)||{};
-          if(state.skipped || state.closed) continue;
-          const depart=table.departures[trip.offset+i]+(state.delay||0);
-          let distance=0;
-          for(let j=i+1;j<seq.length;j++){
-            const event=overlay.state?.(trip,j,seq,table,date)||{};
-            if(event.closed) break;
-            const a=table.stops[seq[j-1]],b=table.stops[seq[j]];
-            distance+=linkKm(a,b,trip);
-            if(event.skipped) continue;
-            const end=table.arrivals[trip.offset+j]+(event.delay||0);
-            const codes=seq.slice(i,j+1).map(id=>table.stops[id].id);
-            for(const l of boarding){
-              if(l.arrivalTime>depart || end<depart) continue;
-              const ticket=charge(l.ticket,trip,table.stops[seq[i]],b,distance,codes);
-              const ride=extend(l,{mode:trip.type,direction:trip.direction,load:trip.load,line:trip.line,trip:trip.id,from:table.stops[seq[i]].id,to:b.id,start:depart,end,distanceKm:distance,fare:ticket.fare,fareConfidence:ticket.fareConfidence,change:round>1});
-              ride.ticket=ticket.ticket;
-              if(!front.some(d=>dominates(d,ride))) put(next,seq[j],ride);
+          const from=table.stops[seq[i]];
+          for(const l of boarding){
+            const ready=l.arrivalTime+(round>1 && l.legs.at(-1).mode!=='transfer' ? table.transferSeconds||0 : 0);
+            let lo=0,hi=trips.length;
+            // Within an unchanged FIFO signature the first boardable departure
+            // dominates later trips. Overlays may reorder or skip individual stops.
+            if(!dynamic) while(lo<hi) {
+              const mid=(lo+hi)>>1;
+              if(table.departures[trips[mid].offset+i]<ready) lo=mid+1;
+              else hi=mid;
+            }
+            const earliest=[];
+            for(let n=lo;n<trips.length;n++){
+              const trip=trips[n];
+              if(date && trip.calendar){
+                const day=date.replaceAll('-',''),weekday=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'][new Date(date+'T00:00:00Z').getUTCDay()];
+                if(day<trip.calendar.start_date||day>trip.calendar.end_date||trip.calendar[weekday]!=='1') continue;
+              }
+              const state=dynamic?overlay.state(trip,i,seq,table,date):{};
+              const depart=table.departures[trip.offset+i]+(state.delay||0);
+              if(state.skipped || state.closed || ready>depart) continue;
+              let distance=0;
+              const codes=[from.id];
+              for(let j=i+1;j<seq.length;j++){
+                const event=dynamic?overlay.state(trip,j,seq,table,date):{};
+                if(event.closed) break;
+                const b=table.stops[seq[j]];
+                distance+=linkKm(table.stops[seq[j-1]],b,trip);
+                if(event.skipped) continue;
+                codes.push(b.id);
+                const end=table.arrivals[trip.offset+j]+(event.delay||0);
+                if(end<depart || earliest[j]<=end) continue;
+                earliest[j]=end;
+                const ticket=charge(l.ticket,trip,from,b,distance,codes);
+                const ride=extend(l,{mode:trip.type,direction:trip.direction,load:trip.load,line:trip.line,
+                  trip:trip.id,from:from.id,to:b.id,stops:codes.slice(),start:depart,end,distanceKm:distance,
+                  fare:ticket.fare,fareConfidence:ticket.fareConfidence,change:round>1});
+                ride.ticket=ticket.ticket;
+                if(!front.some(d=>dominates(d,ride))) put(next,seq[j],ride);
+              }
+              if(!dynamic) break;
             }
           }
         }
@@ -81,8 +110,8 @@ class Planner {
           if(put(next,e.to,transfer))queue.push([e.to,transfer]);
         }
       }
-      for(const id of exit) for(const l of next.get(id)||[]) for(const mode of ['walk','auto','cab']){
-        const candidate=street(l,table.stops[id],destination,mode);
+      for(const id of exit) for(const l of next.get(id)||[]) for(const mode of ['walk','auto-sharing','auto','cab']){
+        const candidate=street(l,table.stops[id],destination,mode,table.stops[id].feeder);
         if(candidate)insert(front,candidate);
       }
       previous=next;

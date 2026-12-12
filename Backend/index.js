@@ -73,12 +73,12 @@ app.post(["/api/route","/api/v1/route"], async (req, res) => {
   }
 });
 
-const { legacySchedule } = require('./core/timetable');
+const { fullDay } = require('./core/day');
 const { SpatialIndex } = require('./core/roads');
 const fs = require('node:fs');
 const table = process.env.MMR_TIMETABLE
   ? require('node:v8').deserialize(fs.readFileSync(process.env.MMR_TIMETABLE))
-  : legacySchedule(stations,trains);
+  : fullDay(stations,trains);
 if (!table.index) table.index = new SpatialIndex(table.stops);
 app.use('/api/v2',require('./api/v2')(table,router.roads));
 module.exports = app;

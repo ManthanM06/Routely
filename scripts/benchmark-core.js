@@ -3,7 +3,7 @@ const {performance}=require('node:perf_hooks');
 const {execFileSync}=require('node:child_process');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),v8=require('node:v8');
 const {RoadRouter,csr,flags,meters,south}=require('../Backend/core/roads');
-const {legacySchedule}=require('../Backend/core/timetable');
+const {fullDay}=require('../Backend/core/day');
 const {Planner}=require('../Backend/core/planner');
 const {Overlays}=require('../Backend/core/overlays');
 const Legacy=require('../Backend/router');
@@ -30,7 +30,7 @@ function fixture(){
 }
 async function run(engine){
   const legacy=engine==='legacy'?new Legacy(stations,trains):null;
-  const table=legacy?null:legacySchedule(stations,trains);
+  const table=legacy?null:fullDay(stations,trains);
   const planner=legacy?null:new Planner(table,RoadRouter.load(process.env.MMR_ROADS));
   const overlay=legacy?null:new Overlays(table);
   let seed=12345,affected=0,rerouted=0,totalSize=0,failures=0;
