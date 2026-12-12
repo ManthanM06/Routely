@@ -1,0 +1,9 @@
+services:
+  backend:
+    volumes:
+      - type: bind
+        source: ${ROAD_GRAPH:-./Backend/data/roads.local.bin}
+        target: /app/data/roads.bin
+        read_only: true
+        bind:
+          create_host_path: false

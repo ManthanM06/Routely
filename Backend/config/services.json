@@ -1,0 +1,13 @@
+{
+  "windows": [[270,420,0],[420,660,1],[660,1020,0],[1020,1260,1],[1260,1471,0]],
+  "headways": {
+    "W-SLOW":[10,6], "W-FAST":[14,8,3], "W-FAST-DDR":[60,30,5],
+    "C-SLOW":[12,6], "C-FAST":[16,8], "C-FAST-KSRA":[60,32,4], "C-FAST-KHPL":[60,32,20],
+    "H-SLOW":[15,9], "H-WEST-SLOW":[20,12,4],
+    "TH-SLOW":[24,16,6], "TH-VSH-SLOW":[24,16,14],
+    "PK-SLOW":[90,60], "M1":[8,4]
+  },
+  "feeders":["DI","TNA","GNSL","RABE","KY","ADH","BVI","PNVL"],
+  "transferSeconds":180,
+  "metroSeconds":1020
+}

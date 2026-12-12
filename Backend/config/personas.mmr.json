@@ -1,0 +1,5 @@
+{
+  "daily_commuter":{"time":1,"rupees":0.15,"walkMeter":0.001,"stairs":1,"transfer":4.9},
+  "student_budget":{"time":0.55,"rupees":1.5,"walkMeter":0.0003,"stairs":1,"transfer":4.9},
+  "elderly_mobility":{"time":1.15,"rupees":0.12,"walkMeter":0.025,"stairs":5,"transfer":9.8}
+}

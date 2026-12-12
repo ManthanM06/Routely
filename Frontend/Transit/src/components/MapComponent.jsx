@@ -26,7 +26,7 @@ function generateCurvedPoints(p1, p2, lineName) {
   const dLng = lng2 - lng1;
 
   // Set curving directions to separate lines nicely
-  let curveDir = 1;
+  let curveDir;
   if (lineName === 'Central') curveDir = 0.55;
   else if (lineName === 'Western') curveDir = -0.55;
   else if (lineName === 'Harbour') curveDir = 0.35;
@@ -90,7 +90,7 @@ function createStationIcon() {
 }
 
 // ── Pin icons for origin/destination ──
-function createPinIcon(color, label) {
+function createPinIcon(color) {
   return L.divIcon({
     className: '',
     html: `<div style="
@@ -135,7 +135,7 @@ function FlyToHandler({ center, zoom }) {
 }
 
 // ── Sub-component: Fit bounds to include route elements ──
-function RouteBoundsHandler({ origin, destination }) {
+function RouteBoundsHandler({ origin, destination, routeResult, stations }) {
   const map = useMap();
   useEffect(() => {
     if (origin && destination) {
@@ -144,6 +144,13 @@ function RouteBoundsHandler({ origin, destination }) {
         [destination.lat, destination.lng],
       ]);
       
+      for (const leg of routeResult?.legs || []) {
+        for (const [lng,lat] of leg.geometry?.coordinates || []) bounds.extend([lat,lng]);
+        for (const stop of leg.stops || []) {
+          const point=stations[stop.id]?.coordinates;
+          if (point) bounds.extend([point.lat,point.lng]);
+        }
+      }
       map.fitBounds(bounds, {
         padding: [60, 60],
         maxZoom: 13,
@@ -155,7 +162,7 @@ function RouteBoundsHandler({ origin, destination }) {
     } else if (destination) {
       map.setView([destination.lat, destination.lng], 13, { animate: true });
     }
-  }, [origin, destination, map]);
+  }, [origin, destination, routeResult, stations, map]);
   return null;
 }
 
@@ -172,19 +179,6 @@ function MapClickHandler({ pinMode, onMapClick }) {
 }
 
 // ── Build rail lines from stations JSON ──
-function buildRailLines(stations) {
-  const lineGroups = {};
-  Object.values(stations).forEach((st) => {
-    const line = st.line;
-    if (!lineGroups[line]) lineGroups[line] = [];
-    lineGroups[line].push(st);
-  });
-  Object.keys(lineGroups).forEach((line) => {
-    lineGroups[line].sort((a, b) => (a.order || 0) - (b.order || 0));
-  });
-  return lineGroups;
-}
-
 // ── Route Leg Polyline with midpoint mode icon ──
 function RouteLegPolyline({ positions, color, weight, opacity, dashArray, className, modeKey, label }) {
   // Compute midpoint of the polyline for the icon
@@ -297,7 +291,9 @@ function RoutePolylines({ routeResult, stations, origin, destination }) {
       return (
         <RouteLegPolyline
           key={`route-street-${i}`}
-          positions={[startPos, endPos]}
+          positions={leg.geometry?.coordinates?.length > 1
+            ? leg.geometry.coordinates.map(([lng, lat]) => [lat, lng])
+            : [startPos, endPos]}
           color={color}
           weight={isWalk ? 3 : 4}
           opacity={0.85}
@@ -314,12 +310,7 @@ function RoutePolylines({ routeResult, stations, origin, destination }) {
 }
 
 // ── Main MapComponent ──
-export default function MapComponent({ stations, routeResult, flyTarget, origin, destination, pinMode, onMapClick, onStationClick }) {
-  const railLines = useMemo(() => {
-    if (!stations || Object.keys(stations).length === 0) return {};
-    return buildRailLines(stations);
-  }, [stations]);
-
+export default function MapComponent({ corridors, stations, routeResult, flyTarget, origin, destination, pinMode, onMapClick, onStationClick }) {
   const stationList = useMemo(() => {
     if (!stations) return [];
     return Object.entries(stations);
@@ -361,13 +352,15 @@ export default function MapComponent({ stations, routeResult, flyTarget, origin,
       {flyTarget && <FlyToHandler center={flyTarget} />}
 
       {/* Auto fit bounds handler */}
-      <RouteBoundsHandler origin={origin} destination={destination} />
+      <RouteBoundsHandler routeResult={routeResult} stations={stations} origin={origin} destination={destination} />
 
       {/* Map click handler for pin dropping */}
       <MapClickHandler pinMode={pinMode} onMapClick={onMapClick} />
 
       {/* Background rail polylines (faded, curved) */}
-      {Object.entries(railLines).map(([line, lineStations]) => {
+      {corridors.map(({line, stops}) => {
+        const lineStations = stops.map(id => stations[id]).filter(Boolean);
+        if (lineStations.length < 2) return null;
         const curvedPositions = [];
         for (let i = 0; i < lineStations.length - 1; i++) {
           const p1 = [lineStations[i].coordinates.lat, lineStations[i].coordinates.lng];
@@ -378,7 +371,7 @@ export default function MapComponent({ stations, routeResult, flyTarget, origin,
         }
         return (
           <Polyline
-            key={`bg-${line}`}
+            key={`bg-${line}-${stops.join('-')}`}
             positions={curvedPositions}
             pathOptions={{
               color: LINE_COLORS[line] || '#555',
@@ -397,6 +390,7 @@ export default function MapComponent({ stations, routeResult, flyTarget, origin,
         <Marker
           key={id}
           position={[st.coordinates.lat, st.coordinates.lng]}
+          title={st.name}
           icon={stationIcon}
           eventHandlers={{
             click: () => onStationClick && onStationClick(st)
@@ -404,7 +398,7 @@ export default function MapComponent({ stations, routeResult, flyTarget, origin,
         >
           <Tooltip className="station-tooltip" direction="top" offset={[0, -8]}>
             <div>{st.name}</div>
-            {st.name_marathi && <div className="tooltip-marathi">{st.name_marathi}</div>}
+            {st.marathi && <div className="tooltip-marathi">{st.marathi}</div>}
           </Tooltip>
         </Marker>
       ))}

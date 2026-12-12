@@ -1,0 +1,274 @@
+{
+  "timetable": "generated",
+  "persona": "daily_commuter",
+  "itineraries": [
+    {
+      "arrivalTime": 33461,
+      "monetaryFare": 45,
+      "transfers": 1,
+      "physicalExertion": 0,
+      "legs": [
+        {
+          "mode": "auto-sharing",
+          "start": 30600,
+          "end": 30877,
+          "fare": 12,
+          "distanceKm": 1.4206856685863631,
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                73.082439,
+                19.227797
+              ],
+              [
+                73.0861355,
+                19.2180493
+              ]
+            ]
+          },
+          "sidewalkQuality": 0,
+          "exertion": 0
+        },
+        {
+          "mode": "fast",
+          "direction": "inbound",
+          "line": "Central",
+          "trip": "C-FAST-UP-0836",
+          "from": "DI",
+          "to": "TNA",
+          "stops": [
+            "DI",
+            "DIVA",
+            "TNA"
+          ],
+          "start": 31290,
+          "end": 32040,
+          "distanceKm": 16.5,
+          "fare": 10,
+          "fareConfidence": "official",
+          "change": false,
+          "boardingPlatform": {
+            "label": "PF 5",
+            "numbers": [
+              "5"
+            ],
+            "confidence": "fixed"
+          },
+          "alightingPlatform": {
+            "label": "PF 5",
+            "numbers": [
+              "5"
+            ],
+            "confidence": "inferred",
+            "exitSide": "unknown"
+          }
+        },
+        {
+          "mode": "slow",
+          "direction": "outbound",
+          "line": "Trans-Harbour",
+          "trip": "TH-SLOW-DN-0858",
+          "from": "TNA",
+          "to": "RABE",
+          "stops": [
+            "TNA",
+            "AIRL",
+            "RABE"
+          ],
+          "start": 32280,
+          "end": 32910,
+          "distanceKm": 8.5,
+          "fare": 0,
+          "fareConfidence": "official",
+          "change": true,
+          "boardingPlatform": {
+            "label": "PF 9 / 10",
+            "numbers": [
+              "9",
+              "10"
+            ],
+            "confidence": "typical_range",
+            "sideHint": "East (Kopri side)"
+          },
+          "alightingPlatform": {
+            "label": "PF 1",
+            "numbers": [
+              "1"
+            ],
+            "confidence": "inferred",
+            "exitSide": "right"
+          },
+          "transferHint": "Alight PF 5 → Cross FOB to PF 9 / 10 · Trans-Harbour, East (Kopri side). Check lift or escalator access"
+        },
+        {
+          "mode": "auto-sharing",
+          "start": 32910,
+          "end": 33461,
+          "fare": 23,
+          "distanceKm": 2.795789028548524,
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                73.0026897,
+                19.1368622
+              ],
+              [
+                72.998203,
+                19.120171
+              ]
+            ]
+          },
+          "sidewalkQuality": 0.19851283281132862,
+          "exertion": 0
+        }
+      ],
+      "generalizedCost": 71.08333333333334,
+      "advisories": [],
+      "routeCard": "48 min · ₹45 · 1 transfer · 0 m on foot · 0 min above fastest · ₹45.00 above cheapest"
+    },
+    {
+      "arrivalTime": 34624,
+      "monetaryFare": 10,
+      "transfers": 1,
+      "physicalExertion": 2906.6976276038954,
+      "legs": [
+        {
+          "mode": "walk",
+          "start": 30600,
+          "end": 31640,
+          "fare": 0,
+          "distanceKm": 1.4438897582328205,
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                73.082439,
+                19.227797
+              ],
+              [
+                73.0861355,
+                19.2180493
+              ]
+            ]
+          },
+          "sidewalkQuality": 0,
+          "exertion": 1443.8897582328204
+        },
+        {
+          "mode": "fast",
+          "direction": "inbound",
+          "line": "Central",
+          "trip": "C-FAST-UP-0844",
+          "from": "DI",
+          "to": "TNA",
+          "stops": [
+            "DI",
+            "DIVA",
+            "TNA"
+          ],
+          "start": 31770,
+          "end": 32520,
+          "distanceKm": 16.5,
+          "fare": 10,
+          "fareConfidence": "official",
+          "change": false,
+          "boardingPlatform": {
+            "label": "PF 5",
+            "numbers": [
+              "5"
+            ],
+            "confidence": "fixed"
+          },
+          "alightingPlatform": {
+            "label": "PF 5",
+            "numbers": [
+              "5"
+            ],
+            "confidence": "inferred",
+            "exitSide": "unknown"
+          }
+        },
+        {
+          "mode": "slow",
+          "direction": "outbound",
+          "line": "Trans-Harbour",
+          "trip": "TH-VSH-SLOW-DN-0906",
+          "from": "TNA",
+          "to": "GNSL",
+          "stops": [
+            "TNA",
+            "AIRL",
+            "RABE",
+            "GNSL"
+          ],
+          "start": 32760,
+          "end": 33570,
+          "distanceKm": 11,
+          "fare": 0,
+          "fareConfidence": "official",
+          "change": true,
+          "boardingPlatform": {
+            "label": "PF 9 / 10",
+            "numbers": [
+              "9",
+              "10"
+            ],
+            "confidence": "typical_range",
+            "sideHint": "East (Kopri side)"
+          },
+          "alightingPlatform": {
+            "label": "PF 1",
+            "numbers": [
+              "1"
+            ],
+            "confidence": "inferred",
+            "exitSide": "right"
+          },
+          "transferHint": "Alight PF 5 → Cross FOB to PF 9 / 10 · Trans-Harbour, East (Kopri side). Check lift or escalator access"
+        },
+        {
+          "mode": "walk",
+          "start": 33570,
+          "end": 34624,
+          "fare": 0,
+          "distanceKm": 1.4628078693710749,
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                73.007026,
+                19.1164602
+              ],
+              [
+                72.998203,
+                19.120171
+              ]
+            ]
+          },
+          "sidewalkQuality": 0.4122209161065397,
+          "exertion": 1462.807869371075
+        }
+      ],
+      "generalizedCost": 90.42706192187445,
+      "advisories": [],
+      "routeCard": "68 min · ₹10 · 1 transfer · 2907 m on foot · 20 min above fastest · ₹10.00 above cheapest"
+    }
+  ],
+  "pricing": {
+    "base": 530.2079417565132,
+    "surgeModel": {
+      "fare": 609.73,
+      "driverAmount": 487.79
+    },
+    "convenienceModel": {
+      "fare": 556.71,
+      "driverAmount": 528.88
+    },
+    "meteredTaxi": 530,
+    "meteredTaxiCheaper": true,
+    "passPerRide": null
+  },
+  "pricingDistanceBasis": "road network"
+}

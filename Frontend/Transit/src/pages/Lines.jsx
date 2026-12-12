@@ -2,8 +2,6 @@ import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { Activity } from 'lucide-react';
 
-const API_BASE = 'http://localhost:3000';
-
 const lineData = [
   {
     id: 'Central',
@@ -52,7 +50,7 @@ export default function Lines() {
   const [stations, setStations] = useState({});
 
   useEffect(() => {
-    fetch(`${API_BASE}/api/stations`)
+    fetch('/api/stations')
       .then((res) => res.json())
       .then(setStations)
       .catch(() => {});
@@ -62,10 +60,9 @@ export default function Lines() {
   const stationCounts = {};
   const fastCounts = {};
   Object.values(stations).forEach((st) => {
-    const line = st.line;
-    stationCounts[line] = (stationCounts[line] || 0) + 1;
-    if (st.fast_train_stops === 'yes') {
-      fastCounts[line] = (fastCounts[line] || 0) + 1;
+    for (const line of st.lines ?? [st.line]) {
+      stationCounts[line] = (stationCounts[line] || 0) + 1;
+      if (st.fast_train_stops === 'yes') fastCounts[line] = (fastCounts[line] || 0) + 1;
     }
   });
 
@@ -107,7 +104,7 @@ export default function Lines() {
                 <div className="line-stat-label">Stations</div>
               </div>
               <div className="line-stat">
-                <div className="line-stat-value">{fastCounts[line.id] || '—'}</div>
+                <div className="line-stat-value">{fastCounts[line.id] ?? 0}</div>
                 <div className="line-stat-label">Fast Halts</div>
               </div>
               <div className="line-stat">
