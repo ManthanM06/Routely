@@ -34,7 +34,10 @@ class Planner {
         distanceKm:d,geometry:road.geometry,sidewalkQuality:road.sidewalkQuality,exertion:mode==='walk'?d*1000:0});
     };
     for(const mode of ['walk','auto','cab']){const l=street(base,origin,destination,mode);if(l) insert(front,l);}
-    if(table.modelled && departureTime<4*3600) return front;
+    // No generated service before the first departure. For a very short
+    // walk already faster than the minimum boarding allowance, stay on street.
+    if(table.modelled && (departureTime<4*3600 || front.some(l=>l.monetaryFare===0 &&
+        l.arrivalTime-departureTime<=table.transferSeconds))) return front;
     let previous=new Map();
     const put=(bags,id,label)=>{if(!bags.has(id))bags.set(id,[]);return insert(bags.get(id),label,canReplace);};
     for(const {id} of table.index.nearest(origin,k)) {
@@ -77,6 +80,7 @@ class Planner {
               const state=dynamic?overlay.state(trip,i,seq,table,date):{};
               const depart=table.departures[trip.offset+i]+(state.delay||0);
               if(state.skipped || state.closed || ready>depart) continue;
+              if(table.modelled && depart-ready>5400) continue;
               let distance=0;
               const codes=[from.id];
               for(let j=i+1;j<seq.length;j++){
@@ -85,6 +89,7 @@ class Planner {
                 const b=table.stops[seq[j]];
                 distance+=linkKm(table.stops[seq[j-1]],b,trip);
                 if(event.skipped) continue;
+                if(l.legs.some(leg=>leg.stops?.includes(b.id))) break;
                 codes.push(b.id);
                 const end=table.arrivals[trip.offset+j]+(event.delay||0);
                 if(end<depart || earliest[j]<=end) continue;

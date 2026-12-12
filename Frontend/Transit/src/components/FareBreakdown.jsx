@@ -1,4 +1,4 @@
-import { Train, Footprints, Car, Share2 } from 'lucide-react';
+import { Train, Footprints, Car } from 'lucide-react';
 
 function getModeIcon(mode) {
   switch (mode) {
@@ -15,7 +15,9 @@ function getModeLabel(mode) {
     case 'walk': return 'Walking';
     case 'auto': return 'Auto-Rickshaw';
     case 'auto-sharing': return 'Share-Auto';
-    case 'cab': return 'Cab (Ola/Uber)';
+    case 'cab': return 'Metered taxi';
+    case 'metro': return 'Metro';
+    case 'bus': return 'Bus';
     default: return 'Local Train';
   }
 }
@@ -23,27 +25,9 @@ function getModeLabel(mode) {
 export default function FareBreakdown({ routeResult }) {
   if (!routeResult || !routeResult.legs) return null;
 
-  // Collect unique fare entries
-  const fareEntries = [];
-  let totalFare = 0;
-  let trainTicketAdded = false;
-
-  routeResult.legs.forEach((leg) => {
-    const fare = typeof leg.fare === 'object' ? leg.fare.base : leg.fare;
-    if (fare > 0) {
-      if (leg.type === 'rail') {
-        if (!trainTicketAdded) {
-          fareEntries.push({ label: 'Local Train Ticket', fare, mode: 'rail' });
-          totalFare += fare;
-          trainTicketAdded = true;
-        }
-      } else {
-        const label = getModeLabel(leg.mode);
-        fareEntries.push({ label, fare, mode: leg.mode });
-        totalFare += fare;
-      }
-    }
-  });
+  const fareEntries = routeResult.legs.filter(leg=>leg.fare>0)
+    .map(({mode,fare})=>({label:getModeLabel(mode),fare,mode}));
+  const totalFare = fareEntries.reduce((sum,leg)=>sum+leg.fare,0);
 
   if (fareEntries.length === 0) return null;
 

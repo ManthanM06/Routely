@@ -51,3 +51,24 @@ test('web route summaries include zero and paid street fares and reject invalid 
   }
   assert.equal((await post('invalid')).status, 400);
 });
+
+test('v2 web simulations are request-local and price comparisons respect the pass input',async t=>{
+  const server=app.listen(0,'127.0.0.1');
+  await new Promise(resolve=>server.once('listening',resolve));
+  t.after(()=>server.close());
+  const url='http://127.0.0.1:'+server.address().port+'/api/v2/';
+  const current=async()=> (await fetch(url+'disruptions')).json();
+  const before=await current();
+  const q={origin:{lat:19.2188,lng:73.0901},destination:{lat:19.119,lng:72.843},departureTime:30600};
+  const post=opts=>fetch(url+'plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...q,...opts})});
+  for(const invalid of [{monthlyPass:-1},{monsoon:'true'},{sundayBlock:1}])assert.equal((await post(invalid)).status,400);
+  const flood=await(await post({monsoon:true,monthlyPass:500})).json();
+  assert.equal(flood.timetable,'generated');
+  assert.equal(flood.pricing.passPerRide,10);
+  assert.ok(flood.pricing.surgeModel.fare<=1.5*flood.pricing.base);
+  assert.ok(flood.itineraries.every(i=>i.legs.every(l=>l.to!=='DR')));
+  assert.ok(flood.itineraries.some(i=>i.legs.some(l=>l.mode==='metro')));
+  const normal=await(await post({})).json();
+  assert.ok(normal.itineraries.some(i=>i.legs.some(l=>l.to==='DR')));
+  assert.deepEqual(await current(),before);
+});

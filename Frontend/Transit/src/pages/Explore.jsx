@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { journey } from './journey';
 import MapComponent from '../components/MapComponent';
 import Sidebar from '../components/Sidebar';
 import RouteResultsPanel from '../components/RouteResultsPanel';
@@ -7,16 +8,27 @@ const API_BASE = 'http://localhost:3000';
 
 export default function Explore() {
   const [stations, setStations] = useState({});
-  const [strategy, setStrategy] = useState('Fastest');
-  const [preferWalking, setPreferWalking] = useState(true);
+  const [corridors, setCorridors] = useState([]);
+  const [routeError, setRouteError] = useState('');
+  const [options,setOptions]=useState({time:'08:30',persona:'daily_commuter',monsoon:false,sundayBlock:false,pass:'',order:'generalizedCost'});
+  const [selected,setSelected]=useState(0);
   const [origin, setOrigin] = useState(null);
   const [originName, setOriginName] = useState('');
   const [destination, setDestination] = useState(null);
   const [destinationName, setDestinationName] = useState('');
-  const [routeResult, setRouteResult] = useState(null);
+  const [results, setRouteResult] = useState(null);
+  const routeResult=results?.cards[selected];
   const [loading, setLoading] = useState(false);
   const [flyTarget, setFlyTarget] = useState(null);
   const [pinMode, setPinMode] = useState(null); // 'origin' | 'destination' | null
+
+  const request = useRef(null);
+  const clearJourney = useCallback(() => {
+    request.current?.abort();
+    setLoading(false);
+    setRouteError('');
+    setRouteResult(null);
+  }, []);
 
   // Width/height states for resizable panels
   const [sidebarWidth, setSidebarWidth] = useState(420);
@@ -26,6 +38,10 @@ export default function Explore() {
 
   // Fetch stations on mount
   useEffect(() => {
+    fetch(`${API_BASE}/api/corridors`)
+      .then(res => res.ok ? res.json() : [])
+      .then(setCorridors)
+      .catch(() => setCorridors([]));
     fetch(`${API_BASE}/api/stations`)
       .then((res) => res.json())
       .then(setStations)
@@ -51,6 +67,7 @@ export default function Explore() {
 
   // Handle map click for pin dropping (outside station nodes)
   const handleMapClick = useCallback(async (coords) => {
+    clearJourney();
     // Reset the station clicking sequence when clicking outside a station
     setStationClickCount(0);
 
@@ -67,33 +84,53 @@ export default function Explore() {
       const name = await fetchPlaceName(coords.lat, coords.lng);
       setDestinationName(name);
     }
-  }, [pinMode]);
+  }, [pinMode, clearJourney]);
 
   // Compute route
   const handleComputeRoute = useCallback(async (o, d) => {
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    setRouteError('');
     setLoading(true);
     setRouteResult(null);
 
     try {
-      const response = await fetch(`${API_BASE}/api/route`, {
+      const [hour,minute]=options.time.split(':').map(Number);
+      const departureTime=(hour===0 && minute<=30 ? 86400 : 0)+hour*3600+minute*60;
+      const response = await fetch(`${API_BASE}/api/v2/plan`, {
         method: 'POST',
+        signal: controller.signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           origin: o,
           destination: d,
-          strategy,
-          preferWalking,
+          departureTime,persona:options.persona,monsoon:options.monsoon,sundayBlock:options.sundayBlock,
+          monthlyPass:options.pass===''?undefined:Number(options.pass),
         }),
       });
 
       const data = await response.json();
-      setRouteResult(data);
-    } catch (err) {
-      console.error('Route computation failed:', err);
+      if (!response.ok) {
+        setRouteError(response.status === 422 ? data.error : 'Could not plan this journey. Check both locations and try again.');
+        return;
+      }
+      if (controller.signal.aborted) return;
+      if (!data.itineraries?.length) {
+        setRouteError('No connected journey found. Check that both pins are within the local road network.');
+        return;
+      }
+      const cards=data.itineraries.map(i=>journey(i,stations,departureTime))
+        .sort((a,b)=>a[options.order]-b[options.order]);
+      setSelected(0);
+      setRouteResult({cards,pricing:data.pricing,model:data.timetable,basis:data.pricingDistanceBasis});
+    } catch {
+      if (controller.signal.aborted) return;
+      setRouteError('Cannot reach the route planner. Check the backend on port 3000 and try again.');
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
-  }, [strategy, preferWalking]);
+  }, [options, stations]);
 
   // Handle leg click => fly map to that leg's first stop
   const handleLegClick = useCallback((leg) => {
@@ -113,6 +150,8 @@ export default function Explore() {
 
   // Click on a station marker: alternates setting Origin and Destination, loops until clicked outside
   const handleStationClick = useCallback((st) => {
+    clearJourney();
+    setPinMode(null);
     if (stationClickCount % 2 === 0) {
       setOrigin({ lat: st.coordinates.lat, lng: st.coordinates.lng });
       setOriginName(`${st.name} Station`);
@@ -121,7 +160,7 @@ export default function Explore() {
       setDestinationName(`${st.name} Station`);
     }
     setStationClickCount(prev => prev + 1);
-  }, [stationClickCount]);
+  }, [stationClickCount, clearJourney]);
 
   // Sidebar drag resize handler (resizes from left edge of sidebar)
   const handleSidebarResize = useCallback((e) => {
@@ -182,6 +221,7 @@ export default function Explore() {
     <div className="explore-page">
       <div className="explore-map-container">
         <MapComponent
+          corridors={corridors}
           stations={stations}
           routeResult={routeResult}
           flyTarget={flyTarget}
@@ -193,8 +233,11 @@ export default function Explore() {
         />
         
         {/* Floating results panel overlaid on the bottom-left of the map */}
+        {routeError && <div role="alert" className="floating-results-panel glass-panel no-route">{routeError}</div>}
         <RouteResultsPanel
+          key={loading ? 'loading' : 'result'}
           routeResult={routeResult}
+          results={results} selected={selected} onSelect={setSelected}
           loading={loading}
           onLegClick={handleLegClick}
           stations={stations}
@@ -206,10 +249,10 @@ export default function Explore() {
         />
       </div>
       <Sidebar
-        strategy={strategy}
-        setStrategy={setStrategy}
-        preferWalking={preferWalking}
-        setPreferWalking={setPreferWalking}
+        stations={stations}
+        options={options}
+        update={(key,value)=>{clearJourney();setOptions({...options,[key]:value});}}
+        onEdit={clearJourney}
         origin={origin}
         setOrigin={setOrigin}
         originName={originName}

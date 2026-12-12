@@ -62,10 +62,9 @@ export default function Lines() {
   const stationCounts = {};
   const fastCounts = {};
   Object.values(stations).forEach((st) => {
-    const line = st.line;
-    stationCounts[line] = (stationCounts[line] || 0) + 1;
-    if (st.fast_train_stops === 'yes') {
-      fastCounts[line] = (fastCounts[line] || 0) + 1;
+    for (const line of st.lines ?? [st.line]) {
+      stationCounts[line] = (stationCounts[line] || 0) + 1;
+      if (st.fast_train_stops === 'yes') fastCounts[line] = (fastCounts[line] || 0) + 1;
     }
   });
 
@@ -107,7 +106,7 @@ export default function Lines() {
                 <div className="line-stat-label">Stations</div>
               </div>
               <div className="line-stat">
-                <div className="line-stat-value">{fastCounts[line.id] || '—'}</div>
+                <div className="line-stat-value">{fastCounts[line.id] ?? 0}</div>
                 <div className="line-stat-label">Fast Halts</div>
               </div>
               <div className="line-stat">

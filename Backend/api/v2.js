@@ -16,11 +16,23 @@ function api(table,roads){
   };
   post('/plan','plan',q=>{
     const persona=q.persona||'daily_commuter';
-    const itineraries=rank(planner.plan(q,overlays),persona,q.departureTime);
+    // Share telemetry but keep simulations local to this request.
+    const scenario=Object.create(overlays);
+    scenario.events=overlays.events.slice();
+    if(q.monsoon) scenario.events.push({type:'flood',line:'Central',stops:['SIN','CLA'],depthMm:160,start:0,end:172800});
+    if(q.sundayBlock) {
+      const window={start:q.departureTime,end:q.departureTime+5*3600};
+      scenario.events.push({type:'diversion',line:'Central',stops:['KOPR','MBQ','KLVA'],...window});
+      for(const line of ['Harbour','Trans-Harbour']) scenario.events.push({type:'suspension',line,stops:[],...window});
+    }
+    const itineraries=rank(planner.plan(q,scenario),persona,q.departureTime);
     const hour=Math.floor(q.departureTime/3600)%24;
     const road=roads.route(q.origin,q.destination,'cab',hour);
     const context={tod:hour>=7&&hour<11||hour>=17&&hour<21?1.15:1,...q.pricing};
-    return {persona,itineraries,pricing:road?comparisons(road.distance_km,hour,context):null,pricingDistanceBasis:road?.isFallback?'straight-line estimate':'road network'};
+    if(q.monsoon) context.rain=1.3;
+    if(q.sundayBlock || q.monsoon) context.disruption=1.2;
+    if(q.monthlyPass!==undefined) context.passPerRide=tariffs.seasonFare({monthlyFare:q.monthlyPass,period:'MST'}).perRide;
+    return {timetable:table.modelled?'generated':'compiled',persona,itineraries,pricing:road?comparisons(road.distance_km,hour,context):null,pricingDistanceBasis:road?.isFallback?'straight-line estimate':'road network'};
   });
   post('/fares/estimate','fares',q=>{
     const quote={rail:tariffs.railFare,metro:tariffs.metroFare,bus:tariffs.busFare,season:tariffs.seasonFare,

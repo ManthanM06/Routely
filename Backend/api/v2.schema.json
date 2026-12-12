@@ -58,6 +58,9 @@
           "elderly_mobility"
         ]
       },
+      "monsoon": {"type":"boolean"},
+      "sundayBlock": {"type":"boolean"},
+      "monthlyPass": {"type":"number","minimum":0,"maximum":100000},
       "pricing": {
         "type": "object",
         "properties": {

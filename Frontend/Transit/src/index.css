@@ -1503,3 +1503,37 @@ a:hover {
 }
 
 
+
+.sidebar { overflow-y: auto; }
+.explore-map-container { min-width: 0; }
+.floating-results-panel { max-width: calc(100% - 48px); }
+.summary-meta { flex-wrap: wrap; }
+.floating-results-panel.collapsed { max-height: none; }
+
+@media (max-width: 800px) {
+  .navbar { padding: 0 8px; }
+  .navbar-links { gap: 0; }
+  .navbar .nav-link { padding: 8px 6px; font-size: 12px; }
+  .navbar .nav-link svg, .navbar .brand-dot, .resize-handle { display: none; }
+  .navbar .navbar-brand { font-size: 13px; }
+  .explore-page { flex-direction: column; height: calc(100dvh - var(--navbar-height)); }
+  .explore-map-container { flex: 1 1 50%; min-height: 0; }
+  .explore-page .sidebar { flex: 1 1 50%; min-height: 0; max-width: 100%; width: 100% !important; }
+  .floating-results-panel { bottom: 8px; left: 8px; max-width: calc(100% - 16px); max-height: calc(100% - 16px); }
+  .panel-header { padding: 10px 12px; }
+}
+
+.plan-options { display:grid; gap:10px; font-size:13px; }
+.plan-options label { display:flex; align-items:center; gap:8px; }
+.plan-options select, .plan-options input:not([type=checkbox]) {
+  margin-left:auto; width:53%; padding:6px; color-scheme:dark; color:inherit;
+  border:1px solid #ffffff30; background:#25282b; border-radius:6px;
+}
+.plan-options input { accent-color:#00bcd4; }
+.route-choices { max-height:150px; overflow:auto; display:grid; gap:6px; }
+.route-choice { cursor:pointer; text-align:left; padding:9px; color:inherit; background:#ffffff08;
+  border:1px solid #ffffff20; border-radius:8px; line-height:1.5; }
+.route-choice span { display:block; font-size:12px; color:#cdd4d6; }
+.route-choice[aria-pressed=true] { border-color:#00c7df; background:#00bdd21a; }
+.comparison { font-size:13px; line-height:1.65; margin:14px 0; }
+.comparison summary { cursor:pointer; color:#56d8ea; }

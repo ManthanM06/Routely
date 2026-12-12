@@ -27,7 +27,7 @@ function rank(front,persona,departure){
     }
     const gc=minutes*weights.time+label.monetaryFare*weights.rupees+label.transfers*weights.transfer+exertion*weights.walkMeter;
     const duration=Math.ceil((label.arrivalTime-departure)/60);
-    return {...label,generalizedCost:gc,advisories,routeCard:`${duration} min · ₹${label.monetaryFare} · ${label.transfers} transfers · ${Math.round(label.physicalExertion)} m on foot · ${Math.ceil((label.arrivalTime-quickest)/60)} min above fastest · ₹${(label.monetaryFare-cheapest).toFixed(2)} above cheapest`};
+    return {...label,generalizedCost:gc,advisories,routeCard:`${duration} min · ₹${label.monetaryFare} · ${label.transfers} transfer${label.transfers===1?"":"s"} · ${Math.round(label.physicalExertion)} m on foot · ${Math.ceil((label.arrivalTime-quickest)/60)} min above fastest · ₹${(label.monetaryFare-cheapest).toFixed(2)} above cheapest`};
   }).sort((a,b)=>a.generalizedCost-b.generalizedCost);
 }
 module.exports={rank,comparisons};
