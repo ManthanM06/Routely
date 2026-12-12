@@ -516,5 +516,267 @@
         }
       }
     ]
+  },
+  "planResponse": {
+    "type": "object",
+    "properties": {
+      "timetable": {
+        "enum": [
+          "generated",
+          "compiled"
+        ]
+      },
+      "persona": {
+        "enum": [
+          "daily_commuter",
+          "student_budget",
+          "elderly_mobility"
+        ]
+      },
+      "itineraries": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "arrivalTime": {
+              "type": "number",
+              "minimum": 0
+            },
+            "monetaryFare": {
+              "type": "number",
+              "minimum": 0
+            },
+            "transfers": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "physicalExertion": {
+              "type": "number",
+              "minimum": 0
+            },
+            "generalizedCost": {
+              "type": "number",
+              "minimum": 0
+            },
+            "routeCard": {
+              "type": "string",
+              "minLength": 1
+            },
+            "advisories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "legs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "start": {
+                    "type": "number"
+                  },
+                  "end": {
+                    "type": "number"
+                  },
+                  "fare": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "boardingPlatform": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "numbers": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[0-9]+[A-Z]?$"
+                        },
+                        "minItems": 1,
+                        "uniqueItems": true
+                      },
+                      "confidence": {
+                        "enum": [
+                          "fixed",
+                          "typical_range",
+                          "inferred"
+                        ]
+                      },
+                      "sideHint": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "numbers",
+                      "confidence"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "alightingPlatform": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "numbers": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[0-9]+[A-Z]?$"
+                        },
+                        "minItems": 1,
+                        "uniqueItems": true
+                      },
+                      "confidence": {
+                        "enum": [
+                          "fixed",
+                          "typical_range",
+                          "inferred"
+                        ]
+                      },
+                      "exitSide": {
+                        "enum": [
+                          "left",
+                          "right",
+                          "both",
+                          "unknown"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "numbers",
+                      "confidence",
+                      "exitSide"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "platformNote": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "transferHint": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "mode",
+                  "start",
+                  "end",
+                  "fare"
+                ],
+                "additionalProperties": true
+              }
+            }
+          },
+          "required": [
+            "arrivalTime",
+            "monetaryFare",
+            "transfers",
+            "physicalExertion",
+            "generalizedCost",
+            "routeCard",
+            "advisories",
+            "legs"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "pricing": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "base": {
+            "type": "number",
+            "minimum": 0
+          },
+          "surgeModel": {
+            "type": "object",
+            "properties": {
+              "fare": {
+                "type": "number",
+                "minimum": 0
+              },
+              "driverAmount": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "fare",
+              "driverAmount"
+            ],
+            "additionalProperties": true
+          },
+          "convenienceModel": {
+            "type": "object",
+            "properties": {
+              "fare": {
+                "type": "number",
+                "minimum": 0
+              },
+              "driverAmount": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "fare",
+              "driverAmount"
+            ],
+            "additionalProperties": true
+          },
+          "meteredTaxi": {
+            "type": "number",
+            "minimum": 0
+          },
+          "meteredTaxiCheaper": {
+            "type": "boolean"
+          },
+          "passPerRide": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "base",
+          "surgeModel",
+          "convenienceModel",
+          "meteredTaxi",
+          "meteredTaxiCheaper",
+          "passPerRide"
+        ],
+        "additionalProperties": true
+      },
+      "pricingDistanceBasis": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "timetable",
+      "persona",
+      "itineraries",
+      "pricing",
+      "pricingDistanceBasis"
+    ],
+    "additionalProperties": true
   }
 }

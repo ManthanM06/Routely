@@ -2,6 +2,8 @@
 // a tools folder and set NODE_PATH to that folder's node_modules.
 const {chromium}=require('playwright-core');
 const assert=require('node:assert/strict');
+const Ajv=require('node:module').createRequire(require.resolve('../Backend/package.json'))('ajv');
+const validate=new Ajv().compile(require('../Backend/api/v2.schema.json').planResponse);
 const u=[19.227797,73.082439],g=[19.120171,72.998203];
 const d=[19.2188,73.0901],a=[19.119,72.843];
 const cases=[];
@@ -32,7 +34,9 @@ cases.push(['flood',d,a,'08:30'],['block',u,g,'08:30'],['south',[18.94,72.835],[
       await page.locator('.route-btn').click();
       const res=await response;
       assert.equal(res.status(),200);
-      const {itineraries:routes,pricing,persona:actual}=await res.json();
+      const payload=await res.json();
+      assert.ok(validate(payload),JSON.stringify(validate.errors));
+      const {itineraries:routes,pricing,persona:actual}=payload;
       assert.equal(persona,actual);
       assert.ok(routes.length>=2);
       const choices=page.locator('.route-choice');
@@ -60,6 +64,22 @@ cases.push(['flood',d,a,'08:30'],['block',u,g,'08:30'],['south',[18.94,72.835],[
       assert.equal(await page.locator(".pulsing-path").count(),routes.at(-1).legs.filter(l=>l.trip).length);
       await choices.first().click();
       assert.doesNotMatch(await page.locator('.floating-results-panel').innerText(),/undefined|NaN|No transit steps/);
+      const transit=routes[0].legs.filter(l=>l.trip && l.mode!=='bus');
+      assert.equal(await page.locator('.platform-badge').count(),2*transit.length);
+      for(const [i,l] of transit.entries()){
+        const row=await page.locator('.platform-row').nth(i).innerText();
+        assert.ok(row.includes('Board '+l.boardingPlatform.label));
+        assert.ok(row.includes('Alight '+l.alightingPlatform.label));
+        if(l.alightingPlatform.exitSide!=='unknown')assert.ok(row.includes('Doors '+l.alightingPlatform.exitSide));
+      }
+      if(kind==='out' && time==='08:30'){
+        const walk=routes.findIndex(r=>r.monetaryFare===10 && r.legs.some(l=>l.to==='GNSL'));
+        assert.ok(walk>=0);
+        await choices.nth(walk).click();
+        assert.match(await page.locator('.transfer-hint').first().innerText(),/PF 5 .*PF 9 \/ 10.*Kopri/);
+        assert.doesNotMatch(await page.locator('.floating-results-panel').innerText(),/undefined|NaN/);
+        await choices.first().click();
+      }
       if(has(l=>l.trip) && routes[0].legs.some(l=>l.trip))await page.locator('.pulsing-path').first().waitFor({state:'attached'});
       console.log(kind,time,persona,routes.length,routes[0].routeCard);
     }

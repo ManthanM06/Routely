@@ -1,3 +1,4 @@
+const {attachPlatforms}=require('../services/platformResolver');
 const Ajv=require('ajv');
 const express=require('express');
 const tariffs=require('../core/tariffs');
@@ -26,6 +27,7 @@ function api(table,roads){
       for(const line of ['Harbour','Trans-Harbour']) scenario.events.push({type:'suspension',line,stops:[],...window});
     }
     const itineraries=rank(planner.plan(q,scenario),persona,q.departureTime);
+    attachPlatforms(itineraries,table,scenario,q.date);
     const hour=Math.floor(q.departureTime/3600)%24;
     const road=roads.route(q.origin,q.destination,'cab',hour);
     const context={tod:hour>=7&&hour<11||hour>=17&&hour<21?1.15:1,...q.pricing};

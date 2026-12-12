@@ -33,6 +33,13 @@ function getStopName(stop) {
   return String(stop);
 }
 
+function PlatformBadge({action, platform}) {
+  const confidence = {fixed:'Fixed layout', typical_range:'Typical range', inferred:'Inferred'}[platform.confidence];
+  return <span className="platform-badge" title={confidence + ' · Confirm on station indicators'}>
+    {action} {platform.label} <small>{confidence}</small>
+  </span>;
+}
+
 // ── Animation variants ──
 const legVariants = {
   hidden: { opacity: 0, y: 16 },
@@ -116,6 +123,7 @@ export default function RouteResultsPanel({ results, selected, onSelect, routeRe
                 variants={legVariants}
                 onClick={() => onLegClick && onLegClick(leg)}
               >
+                {leg.transferHint && <p className="transfer-hint">{leg.transferHint}</p>}
                 <div className="leg-card-header">
                   <span className={`leg-type-badge ${getBadgeClass(leg)}`}>
                     {getLegIcon(leg)}
@@ -127,6 +135,17 @@ export default function RouteResultsPanel({ results, selected, onSelect, routeRe
                 </div>
 
                 <div className="leg-card-instructions">{leg.instructions}</div>
+
+                {(leg.boardingPlatform || leg.alightingPlatform) && (
+                  <div className="platform-row">
+                    {leg.boardingPlatform && <PlatformBadge action="Board" platform={leg.boardingPlatform}/>}
+                    {leg.alightingPlatform && <PlatformBadge action="Alight" platform={leg.alightingPlatform}/>}
+                    {leg.alightingPlatform?.exitSide && leg.alightingPlatform.exitSide !== 'unknown' &&
+                      <span>Doors {leg.alightingPlatform.exitSide}{leg.alightingPlatform.confidence==='inferred'?' (inferred)':''}</span>}
+                    {leg.boardingPlatform?.sideHint && <span>{leg.boardingPlatform.sideHint}</span>}
+                  </div>
+                )}
+                {leg.platformNote && <p className="transfer-hint">{leg.platformNote}</p>}
 
                 {/* Rail stops chain */}
                 {leg.stops && leg.stops.length > 1 && (

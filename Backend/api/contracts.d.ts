@@ -6,7 +6,16 @@ export interface PlanRequest {
   monsoon?: boolean; sundayBlock?: boolean; monthlyPass?: number;
   date?: string; persona?: Persona; pricing?: PricingFactors;
 }
+export interface PlatformBadge {
+  label: string;
+  numbers: string[];
+  confidence: 'fixed' | 'typical_range' | 'inferred';
+}
 export interface JourneyLeg {
+  boardingPlatform?: PlatformBadge & {sideHint?: string};
+  alightingPlatform?: PlatformBadge & {exitSide: 'left' | 'right' | 'both' | 'unknown'};
+  platformNote?: string;
+  transferHint?: string;
   mode: string; start: number; end: number; fare: number; distanceKm?: number;
   stops?: string[]; from?: string; to?: string | number; change?: boolean; exertion?: number;
   fareConfidence?: 'official' | 'estimated'; sidewalkQuality?: number;

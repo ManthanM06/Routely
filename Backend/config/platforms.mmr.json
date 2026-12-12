@@ -1,0 +1,88 @@
+{
+  "version": "2026.12.1",
+  "aliases": {"CR":"Central","WR":"Western","TH":"Trans-Harbour","HR":"Harbour"},
+  "metroLines": ["1","2A","7","9","2B","3","NM1"],
+  "twoTrackLines": ["Trans-Harbour","Harbour","Panvel-Karjat","Port"],
+  "beyondKalyan": ["SHD","ABY","TLA","KDV","VSD","ASO","ATG","TSI","KE","OMB","KSRA","VLDI","ULNR","ABH","BUD","VGI","SHLU","NRL","BVS","KJT","PDI","KLY","DLV","LWJ","KHPL"],
+  "facilities": {
+    "DI":{"hasEscalator":true,"hasLift":true},
+    "TNA":{"hasEscalator":true,"hasLift":true},
+    "DR":{"hasEscalator":true,"hasLift":true},
+    "CLA":{"hasEscalator":true,"hasLift":true},
+    "GC":{"hasEscalator":true,"hasLift":true},
+    "ADH":{"hasEscalator":true,"hasLift":true}
+  },
+  "stations": {
+    "DI": {
+      "Central": [
+        {"speedClass":"fast","direction":"inbound","platform":"5","confidence":"fixed","exitSide":"unknown"},
+        {"speedClass":"fast","direction":"outbound","platform":"4","confidence":"inferred","exitSide":"unknown"},
+        {"speedClass":"semi-fast","platform":"3","confidence":"inferred","exitSide":"unknown"},
+        {"speedClass":"slow","isOriginating":true,"platform":"3","confidence":"inferred","exitSide":"unknown"},
+        {"platform":"1 / 2","confidence":"typical_range","exitSide":"unknown"}
+      ]
+    },
+    "TNA": {
+      "Central": [
+        {"speedClass":"outstation","platform":"7 / 8","confidence":"typical_range","exitSide":"unknown"},
+        {"speedClass":"fast","direction":"inbound","platform":"5","confidence":"inferred","exitSide":"unknown"},
+        {"speedClass":"fast","direction":"outbound","platform":"6","confidence":"inferred","exitSide":"unknown"},
+        {"speedClass":"slow","direction":"inbound","platform":"4","confidence":"inferred","exitSide":"unknown"},
+        {"platform":"1 / 2 / 3 / 4","confidence":"typical_range","exitSide":"unknown"}
+      ],
+      "Trans-Harbour": [
+        {"direction":"outbound","isOriginating":true,"platform":"9 / 10","confidence":"typical_range","exitSide":"unknown","sideHint":"East (Kopri side)"},
+        {"platform":"9 / 10 / 10A","confidence":"typical_range","exitSide":"unknown","sideHint":"East (Kopri side)"}
+      ]
+    },
+    "DR": {
+      "Western": [
+        {"speedClass":"fast","platform":"3 / 4 / 5","confidence":"typical_range","exitSide":"unknown","sideHint":"WR side"},
+        {"platform":"1 / 2","confidence":"typical_range","exitSide":"unknown","sideHint":"WR side"}
+      ],
+      "Central": [
+        {"speedClass":"fast","direction":"inbound","platform":"12","confidence":"fixed","exitSide":"unknown","sideHint":"CR side"},
+        {"speedClass":"fast","isOriginating":true,"platform":"11","confidence":"inferred","exitSide":"unknown","sideHint":"CR side"},
+        {"speedClass":"fast","direction":"outbound","platform":"9A / 10","confidence":"typical_range","exitSide":"both","sideHint":"CR side"},
+        {"platform":"8 / 9","confidence":"typical_range","exitSide":"unknown","sideHint":"CR side"}
+      ]
+    },
+    "CLA": {
+      "Central": [
+        {"speedClass":"fast","direction":"outbound","platform":"5","confidence":"inferred","exitSide":"unknown"},
+        {"speedClass":"fast","direction":"inbound","platform":"6","confidence":"fixed","exitSide":"unknown"},
+        {"isOriginating":true,"platform":"2 / 3","confidence":"typical_range","exitSide":"unknown"},
+        {"platform":"1 / 1A / 4","confidence":"typical_range","exitSide":"unknown"}
+      ],
+      "Harbour": [{"platform":"7 / 8","confidence":"typical_range","exitSide":"unknown"}]
+    },
+    "ADH": {
+      "1": [
+        {"direction":"inbound","platform":"2","confidence":"fixed","exitSide":"unknown","sideHint":"Towards Versova"},
+        {"direction":"outbound","platform":"1","confidence":"fixed","exitSide":"unknown","sideHint":"Towards Ghatkopar"}
+      ]
+    }
+  },
+  "defaults": {
+    "island": [
+      {"direction":"outbound","platform":"1","confidence":"inferred","exitSide":"right"},
+      {"direction":"inbound","platform":"2","confidence":"inferred","exitSide":"right"}
+    ],
+    "twoTrack": [
+      {"direction":"outbound","platform":"1","confidence":"inferred","exitSide":"unknown"},
+      {"direction":"inbound","platform":"2","confidence":"inferred","exitSide":"unknown"}
+    ],
+    "fourTrack": [
+      {"speedClass":"fast","direction":"inbound","platform":"4","confidence":"inferred","exitSide":"unknown"},
+      {"speedClass":"fast","direction":"outbound","platform":"3","confidence":"inferred","exitSide":"unknown"},
+      {"direction":"inbound","platform":"2","confidence":"inferred","exitSide":"unknown"},
+      {"direction":"outbound","platform":"1","confidence":"inferred","exitSide":"unknown"}
+    ],
+    "metro": [
+      {"direction":"inbound","platform":"2","confidence":"inferred","exitSide":"unknown"},
+      {"direction":"outbound","platform":"1","confidence":"inferred","exitSide":"unknown"}
+    ]
+  },
+  "transHarbourIslands": ["GNSL","RABE","AIRL"],
+  "unknown": {"platform":"1 / 2","confidence":"inferred","exitSide":"unknown"}
+}

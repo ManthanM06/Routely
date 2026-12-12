@@ -1537,3 +1537,7 @@ a:hover {
 .route-choice[aria-pressed=true] { border-color:#00c7df; background:#00bdd21a; }
 .comparison { font-size:13px; line-height:1.65; margin:14px 0; }
 .comparison summary { cursor:pointer; color:#56d8ea; }
+.platform-row { display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-top:8px; font-size:12px; }
+.platform-badge { padding:4px 6px; background:#00bdd21a; color:#9cebf4; border-radius:5px; }
+.platform-badge small { color:#cdd4d6; margin-left:3px; }
+.transfer-hint { font-size:12px; color:#f5cb87; line-height:1.5; margin:0 0 8px; }
