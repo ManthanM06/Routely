@@ -32,7 +32,7 @@ function useModel(){
   }
   function open(j:Journey,replan=false){
     update(j.search);
-    if(!replan)setSaved(j);
+    if(!replan){setSaved(j);select(j.selected??0);}
   }
   return {draft,update,open,selected,select,journey,query,stations:stations.data,snap,setSnap,
     snapshot:!!saved,active:journey?.result.itineraries[selected]??journey?.result.itineraries[0]};

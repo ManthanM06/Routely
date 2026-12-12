@@ -14,7 +14,7 @@ export function useHistory(){
     qc.setQueryData(['history'],next);
     void write('history',next).catch(()=>qc.setQueryData(['storageError'],true));
   }
-  const warning=useQuery<boolean>({queryKey:['storageError'],enabled:false});
+  const warning=useQuery<boolean>({queryKey:['storageError'],queryFn:async()=>false,enabled:false});
   return {history:history.data??empty,ready:history.isSuccess,add,warning:warning.data};
 }
 export function useStations(){
@@ -49,6 +49,10 @@ export function usePlan(search?:Search){
   const cached=[...history.recent,...history.saved].find(j=>key(j.search)===id);
   const query=useQuery({queryKey:['plan',id],enabled:!!search&&online&&ready,retry:false,networkMode:'always',queryFn:async()=>{
     if(!search)throw Error('Choose two locations.');
+    if(search.depth===80){
+      const {events}=await api.disruptions(true);
+      if(!events.some(e=>e.type==='flood'&&e.depthMm===80&&e.line==='Central'&&e.stops.includes('SIN')&&e.stops.includes('CLA'))) throw Error('80 mm simulation is unavailable.');
+    }
     const result=await api.plan(toRequest(search),search.depth===80);
     const j={search,result,at:Date.now()};
     add(j);

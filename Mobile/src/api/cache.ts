@@ -6,7 +6,7 @@ export const searchSchema=z.object({origin:place,destination:place,departureTime
   persona:z.enum(['daily_commuter','student_budget','elderly_mobility']),
   depth:z.union([z.literal(0),z.literal(80),z.literal(160)]),sundayBlock:z.boolean(),monthlyPass:z.number().optional()});
 export type Search=z.infer<typeof searchSchema>;
-const journey=z.object({search:searchSchema,result:response,at:z.number()});
+const journey=z.object({selected:z.number().optional(),search:searchSchema,result:response,at:z.number()});
 export type Journey=z.infer<typeof journey>;
 const history=z.object({recent:z.array(journey),saved:z.array(journey)});
 export type History=z.infer<typeof history>;
