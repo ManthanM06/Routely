@@ -105,6 +105,13 @@
     }
   },
   "rail": {
+    "cidco": {
+      "enabled": false,
+      "corridors": {
+        "Harbour": {"stations":["SNPD","JNJ","NEU","SWDV","BEPR","KHAG","MANR","KNDS","PNVL"],"amount":0},
+        "Trans-Harbour": {"stations":["JNJ","NEU","SWDV","BEPR","KHAG","PNVL"],"amount":0}
+      }
+    },
     "slabKm": 5,
     "classes": [
       "second",
@@ -299,6 +306,7 @@
     "convenienceDriverShare": 0.95
   },
   "metro": {
+    "unified": ["2A","7","9","2B"],
     "pwdFactor": 0.75,
     "mmrda": [
       [

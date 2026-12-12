@@ -1,10 +1,11 @@
 const {meters}=require('./roads');
-const {railFare,metroFare,busFare,meteredFare,shareAutoFare}=require('./tariffs');
+const {meteredFare,shareAutoFare}=require('./tariffs');
+const {charge,linkKm,canReplace}=require('./tickets');
 const criteria=['arrivalTime','monetaryFare','transfers','physicalExertion'];
 function dominates(a,b){return criteria.every(k=>a[k]<=b[k]);}
-function insert(bag,label){
-  if(bag.some(old=>dominates(old,label))) return false;
-  for(let i=bag.length-1;i>=0;i--) if(dominates(label,bag[i])) bag.splice(i,1);
+function insert(bag,label,compatible=()=>true){
+  if(bag.some(old=>compatible(old,label) && dominates(old,label))) return false;
+  for(let i=bag.length-1;i>=0;i--) if(compatible(label,bag[i]) && dominates(label,bag[i])) bag.splice(i,1);
   bag.push(label);return true;
 }
 function extend(label,leg){
@@ -29,7 +30,7 @@ class Planner {
     };
     for(const mode of ['walk','auto','cab']){const l=street(base,origin,destination,mode);if(l) insert(front,l);}
     let previous=new Map();
-    const put=(bags,id,label)=>{if(!bags.has(id))bags.set(id,[]);return insert(bags.get(id),label);};
+    const put=(bags,id,label)=>{if(!bags.has(id))bags.set(id,[]);return insert(bags.get(id),label,canReplace);};
     for(const {id} of table.index.nearest(origin,k)) {
       const stop=table.stops[id];
       for(const mode of ['walk','auto-sharing','auto']) {
@@ -57,14 +58,15 @@ class Planner {
             const event=overlay.state?.(trip,j,seq,table,date)||{};
             if(event.closed) break;
             const a=table.stops[seq[j-1]],b=table.stops[seq[j]];
-            distance+=meters(a,b)/1000;
+            distance+=linkKm(a,b,trip);
             if(event.skipped) continue;
             const end=table.arrivals[trip.offset+j]+(event.delay||0);
-            const ticket=trip.type==='metro'?metroFare({line:trip.line,distanceKm:distance,from:table.stops[seq[i]].name,to:b.name}):
-              trip.type==='bus'?busFare({operator:trip.operator,distanceKm:distance}):railFare({distanceKm:distance,travelClass:/ac/i.test(trip.type)?'ac':'second'});
+            const codes=seq.slice(i,j+1).map(id=>table.stops[id].id);
             for(const l of boarding){
               if(l.arrivalTime>depart || end<depart) continue;
-              const ride=extend(l,{mode:trip.type,direction:trip.direction,load:trip.load,line:trip.line,trip:trip.id,from:table.stops[seq[i]].id,to:b.id,start:depart,end,fare:ticket.fare,fareConfidence:ticket.fareConfidence,change:round>1});
+              const ticket=charge(l.ticket,trip,table.stops[seq[i]],b,distance,codes);
+              const ride=extend(l,{mode:trip.type,direction:trip.direction,load:trip.load,line:trip.line,trip:trip.id,from:table.stops[seq[i]].id,to:b.id,start:depart,end,distanceKm:distance,fare:ticket.fare,fareConfidence:ticket.fareConfidence,change:round>1});
+              ride.ticket=ticket.ticket;
               if(!front.some(d=>dominates(d,ride))) put(next,seq[j],ride);
             }
           }
@@ -75,6 +77,7 @@ class Planner {
         const [id,l]=queue[pos];
         for(const e of table.shortcuts[id]){
           const transfer=extend(l,{...e,mode:'transfer',start:l.arrivalTime,end:l.arrivalTime+e.seconds,fare:0,exertion:e.meters});
+          transfer.ticket=l.ticket;
           if(put(next,e.to,transfer))queue.push([e.to,transfer]);
         }
       }

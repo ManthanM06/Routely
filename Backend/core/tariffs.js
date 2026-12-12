@@ -91,7 +91,7 @@ function metroFare({line, distanceKm, from, to, pwd = false}) {
     if (origin < 0 || destination < 0) throw new RangeError('Unknown Aqua station');
     base = rules.aqua.fares[origin][destination];
   } else {
-    const key = ['2A','7','9','2B'].includes(line) ? 'mmrda' : {'1':'line1','NM1':'navi'}[line];
+    const key = rules.unified.includes(line) ? 'mmrda' : {'1':'line1','NM1':'navi'}[line];
     if (!key) throw new RangeError('Unknown metro line');
     if (key !== 'mmrda') fareConfidence = 'estimated';
     base = rules[key].find(([max]) => max === null || distanceKm <= max)[1];
