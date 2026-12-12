@@ -4,8 +4,6 @@ import MapComponent from '../components/MapComponent';
 import Sidebar from '../components/Sidebar';
 import RouteResultsPanel from '../components/RouteResultsPanel';
 
-const API_BASE = 'http://localhost:3000';
-
 export default function Explore() {
   const [stations, setStations] = useState({});
   const [corridors, setCorridors] = useState([]);
@@ -38,11 +36,11 @@ export default function Explore() {
 
   // Fetch stations on mount
   useEffect(() => {
-    fetch(`${API_BASE}/api/corridors`)
+    fetch('/api/corridors')
       .then(res => res.ok ? res.json() : [])
       .then(setCorridors)
       .catch(() => setCorridors([]));
-    fetch(`${API_BASE}/api/stations`)
+    fetch('/api/stations')
       .then((res) => res.json())
       .then(setStations)
       .catch((err) => console.error('Failed to load stations:', err));
@@ -98,7 +96,7 @@ export default function Explore() {
     try {
       const [hour,minute]=options.time.split(':').map(Number);
       const departureTime=(hour===0 && minute<=30 ? 86400 : 0)+hour*3600+minute*60;
-      const response = await fetch(`${API_BASE}/api/v2/plan`, {
+      const response = await fetch('/api/v2/plan', {
         method: 'POST',
         signal: controller.signal,
         headers: { 'Content-Type': 'application/json' },

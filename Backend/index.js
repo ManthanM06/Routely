@@ -9,7 +9,7 @@ const stations = require('./data/stations.json');
 const trains = require('./data/trains.json');
 const MMRMultiModalRouter = require('./router');
 
-const port = 3000;
+const port = Number(process.env.PORT || 3000);
 
 // Initialize the routing engine
 const router = new MMRMultiModalRouter(stations, trains);
@@ -82,7 +82,7 @@ const table = process.env.MMR_TIMETABLE
 if (!table.index) table.index = new SpatialIndex(table.stops);
 app.use('/api/v2',require('./api/v2')(table,router.roads));
 module.exports = app;
-if (require.main === module) app.listen(port, () => {
-  console.log(`Server running on port: ${port}`);
-  console.log(`http://localhost:${port}`);
-});
+if (require.main === module) {
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid PORT');
+  app.listen(port, '0.0.0.0', () => console.log(`Planner listening on 0.0.0.0:${port}`));
+}

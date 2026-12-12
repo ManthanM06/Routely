@@ -2,8 +2,6 @@ import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { Activity } from 'lucide-react';
 
-const API_BASE = 'http://localhost:3000';
-
 const lineData = [
   {
     id: 'Central',
@@ -52,7 +50,7 @@ export default function Lines() {
   const [stations, setStations] = useState({});
 
   useEffect(() => {
-    fetch(`${API_BASE}/api/stations`)
+    fetch('/api/stations')
       .then((res) => res.json())
       .then(setStations)
       .catch(() => {});
