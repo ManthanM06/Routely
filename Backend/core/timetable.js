@@ -1,3 +1,4 @@
+const {railLink} = require('./rail-links');
 const {SpatialIndex,meters}=require('./roads');
 function compileTimetable(stops,trips,transfers=[]) {
   const ids=new Map(stops.map((s,i)=>[s.id,i]));
@@ -63,11 +64,11 @@ function fromFeeds(feeds, transfers=[]) {
 }
 function fromGTFS(feed){return fromFeeds([feed]);}
 function legacySchedule(stations,trains) {
-  const stops=Object.values(stations).map(s=>({id:s.id,name:s.name,...s.coordinates}));
+  const stops=Object.values(stations).map(s=>({id:s.id,name:s.name,station:true,...s.coordinates}));
   const trips=trains.map(t=>{
     let now=seconds(t.start_time);
-    return {id:t.train_id,line:t.line,type:t.train_type,direction:t.train_id.includes('-UP-')?'inbound':'outbound',times:t.stations_halted.filter(id=>stations[id]).map((stop,i)=>{
-      if(i) now+=t.train_type==='fast'?420:240;
+    return {id:t.train_id,line:t.line,type:t.train_type,direction:t.train_id.includes('-UP-')?'inbound':'outbound',times:t.stations_halted.filter(id=>stations[id]).map((stop,i,ids)=>{
+      if(i) now+=railLink(ids[i-1],stop,t.train_type).seconds;
       return {stop,arrival:now,departure:now};
     })};
   });

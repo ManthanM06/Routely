@@ -32,3 +32,22 @@ test('in-process v2 query cannot use fetch or open a network socket',t=>{
   assert.ok(planner.plan({origin:stations.DI.coordinates,destination:stations.ADH.coordinates,departureTime:30600}).length);
   assert.equal(sockets.mock.callCount()+fetch.mock.callCount(),0);
 });
+
+test('web route summaries include zero and paid street fares and reject invalid coordinates', async t => {
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const origin = {lat: 19.187, lng: 72.975};
+  const post = lat => fetch(`http://127.0.0.1:${server.address().port}/api/route`, {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({origin, destination: {lat, lng: origin.lng}})
+  });
+  for (const lat of [19.188, 19.205]) {
+    const result = await (await post(lat)).json();
+    assert.equal(result.total_fare_base, result.legs[0].fare);
+    assert.equal(result.total_fare_display, '₹' + result.total_fare_base);
+    assert.equal(result.total_fare_base === 0, lat === 19.188);
+    assert.ok(result.total_duration_mins > 0 && result.total_distance_km > 0);
+  }
+  assert.equal((await post('invalid')).status, 400);
+});

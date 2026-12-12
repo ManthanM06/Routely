@@ -1,0 +1,824 @@
+{
+  "CCG": {
+    "id": 4260136290,
+    "lat": 18.9354797,
+    "lng": 72.8271741,
+    "name": "Churchgate",
+    "ref": "CCG"
+  },
+  "MEL": {
+    "id": 2630075006,
+    "lat": 18.945764,
+    "lng": 72.8237193,
+    "name": "Marine Lines",
+    "ref": "MEL"
+  },
+  "CYR": {
+    "id": 2630075002,
+    "lat": 18.9518437,
+    "lng": 72.8182401,
+    "name": "Charni Road",
+    "ref": "CYR"
+  },
+  "GTR": {
+    "id": 631579580,
+    "lat": 18.9633549,
+    "lng": 72.8158261,
+    "name": "Grant Road",
+    "ref": "GTR"
+  },
+  "BCL": {
+    "id": 2630075008,
+    "lat": 18.9695855,
+    "lng": 72.8193152,
+    "name": "Mumbai Central",
+    "ref": "MMCT"
+  },
+  "MX": {
+    "id": 4264478427,
+    "lat": 18.9825203,
+    "lng": 72.8242196,
+    "name": "Mahalaxmi",
+    "ref": "MX"
+  },
+  "PL": {
+    "id": 621911847,
+    "lat": 18.99568,
+    "lng": 72.8302756,
+    "name": "Lower Parel",
+    "ref": "PL"
+  },
+  "PBHD": {
+    "id": 3462327239,
+    "lat": 19.0074717,
+    "lng": 72.8358965,
+    "name": "Prabhadevi",
+    "ref": "PBHD"
+  },
+  "DR": {
+    "id": 2630075003,
+    "lat": 19.0173761,
+    "lng": 72.8430265,
+    "name": "Dadar",
+    "ref": "DR"
+  },
+  "MRU": {
+    "id": 4264462833,
+    "lat": 19.0278149,
+    "lng": 72.8466813,
+    "name": "Matunga Road",
+    "ref": "MRU"
+  },
+  "MM": {
+    "id": 2630075005,
+    "lat": 19.0406634,
+    "lng": 72.8466038,
+    "name": "Mahim Junction",
+    "ref": "MM"
+  },
+  "BA": {
+    "id": 2630075000,
+    "lat": 19.0549792,
+    "lng": 72.8402203,
+    "name": "Bandra",
+    "ref": "BA"
+  },
+  "KHAR": {
+    "id": 347138797,
+    "lat": 19.0682411,
+    "lng": 72.8400412,
+    "name": "Khar Road",
+    "ref": "KHAR"
+  },
+  "STC": {
+    "id": 213030714,
+    "lat": 19.0815223,
+    "lng": 72.8417565,
+    "name": "Santa Cruz",
+    "ref": "STC"
+  },
+  "VLP": {
+    "id": 2630075010,
+    "lat": 19.0999098,
+    "lng": 72.8440038,
+    "name": "Vile Parle",
+    "ref": "VLP"
+  },
+  "ADH": {
+    "id": 5696928866,
+    "lat": 19.1196976,
+    "lng": 72.8464205,
+    "name": "Andheri",
+    "ref": "ADH"
+  },
+  "JOS": {
+    "id": 12189363305,
+    "lat": 19.1361144,
+    "lng": 72.848936,
+    "name": "Jogeshwari (Western Line)",
+    "ref": "JOS"
+  },
+  "RMAR": {
+    "id": 5909533857,
+    "lat": 19.151023,
+    "lng": 72.8501467,
+    "name": "Ram Mandir",
+    "ref": "RMAR"
+  },
+  "GMN": {
+    "id": 3347034961,
+    "lat": 19.1648688,
+    "lng": 72.8495492,
+    "name": "Goregaon",
+    "ref": "GMN"
+  },
+  "MDD": {
+    "id": 3347034598,
+    "lat": 19.1867193,
+    "lng": 72.8485884,
+    "name": "Malad",
+    "ref": "MDD"
+  },
+  "KILE": {
+    "id": 3347023609,
+    "lat": 19.2041136,
+    "lng": 72.8517376,
+    "name": "Kandivali",
+    "ref": "KILE"
+  },
+  "BVI": {
+    "id": 3347009325,
+    "lat": 19.229068,
+    "lng": 72.8573628,
+    "name": "Borivali",
+    "ref": "BVI"
+  },
+  "DIC": {
+    "id": 213030669,
+    "lat": 19.2493572,
+    "lng": 72.8596302,
+    "name": "Dahisar",
+    "ref": "DIC"
+  },
+  "MIRA": {
+    "id": 5122858908,
+    "lat": 19.2816975,
+    "lng": 72.8560676,
+    "name": "Mira Road",
+    "ref": "MIRA"
+  },
+  "BYR": {
+    "id": 30518297,
+    "lat": 19.3101847,
+    "lng": 72.8526988,
+    "name": "Bhayandar",
+    "ref": "BYR"
+  },
+  "NIG": {
+    "id": 30518292,
+    "lat": 19.3510925,
+    "lng": 72.8465229,
+    "name": "Naigaon",
+    "ref": "NIG"
+  },
+  "BSR": {
+    "id": 30518283,
+    "lat": 19.3826676,
+    "lng": 72.8320245,
+    "name": "Vasai Road",
+    "ref": "BSR"
+  },
+  "NSP": {
+    "id": 4306437059,
+    "lat": 19.4178997,
+    "lng": 72.8185693,
+    "name": "Nalla Sopara",
+    "ref": "NSP"
+  },
+  "VR": {
+    "id": 2630768140,
+    "lat": 19.4553059,
+    "lng": 72.811816,
+    "name": "Virar",
+    "ref": "VR"
+  },
+  "VTN": {
+    "id": 529961817,
+    "lat": 19.5186517,
+    "lng": 72.8499772,
+    "name": "Vaitarna",
+    "ref": "VTN"
+  },
+  "SAH": {
+    "id": 529961821,
+    "lat": 19.5771316,
+    "lng": 72.8218812,
+    "name": "Saphale",
+    "ref": "SAH"
+  },
+  "KLV": {
+    "id": 1149274800,
+    "lat": 19.6240526,
+    "lng": 72.7911751,
+    "name": "Kelve Road",
+    "ref": "KLV"
+  },
+  "PLG": {
+    "id": 30520640,
+    "lat": 19.6978882,
+    "lng": 72.7718888,
+    "name": "Palghar",
+    "ref": "PLG"
+  },
+  "UOI": {
+    "id": 1149274390,
+    "lat": 19.7557614,
+    "lng": 72.7604506,
+    "name": "Umroli",
+    "ref": "UOI"
+  },
+  "BOR": {
+    "id": 1149274608,
+    "lat": 19.7984865,
+    "lng": 72.761452,
+    "name": "Boisar",
+    "ref": "BOR"
+  },
+  "VGN": {
+    "id": 5498811103,
+    "lat": 19.8829908,
+    "lng": 72.7631658,
+    "name": "Vangaon",
+    "ref": "VGN"
+  },
+  "DRD": {
+    "id": 1316209330,
+    "lat": 19.9915236,
+    "lng": 72.7434083,
+    "name": "Dahanu Road",
+    "ref": "DRD"
+  },
+  "CSMT": {
+    "id": 12176277888,
+    "lat": 18.9404925,
+    "lng": 72.8357856,
+    "name": "Mumbai CSMT",
+    "ref": "CSMT"
+  },
+  "MSD": {
+    "id": 12171122260,
+    "lat": 18.9522949,
+    "lng": 72.8381771,
+    "name": "Masjid",
+    "ref": "MSD"
+  },
+  "SNRD": {
+    "id": 2178163576,
+    "lat": 18.9609243,
+    "lng": 72.8393719,
+    "name": "Sandhurst Road",
+    "ref": "SNRD"
+  },
+  "BY": {
+    "id": 2630075001,
+    "lat": 18.9766219,
+    "lng": 72.8327936,
+    "name": "Byculla",
+    "ref": "BY"
+  },
+  "CHG": {
+    "id": 3501418211,
+    "lat": 18.9871984,
+    "lng": 72.8326716,
+    "name": "Chinchpokli",
+    "ref": "CHG"
+  },
+  "CRD": {
+    "id": 2444001671,
+    "lat": 18.9937486,
+    "lng": 72.8328556,
+    "name": "Currey Road",
+    "ref": "CRD"
+  },
+  "PR": {
+    "id": 3501418212,
+    "lat": 19.0094817,
+    "lng": 72.8376614,
+    "name": "Parel",
+    "ref": "PR"
+  },
+  "MTN": {
+    "id": 4264457295,
+    "lat": 19.0274356,
+    "lng": 72.8501467,
+    "name": "Matunga",
+    "ref": "MTN"
+  },
+  "SIN": {
+    "id": 2663263713,
+    "lat": 19.0465213,
+    "lng": 72.8632834,
+    "name": "Sion",
+    "ref": "SIN"
+  },
+  "CLA": {
+    "id": 2663447640,
+    "lat": 19.0652797,
+    "lng": 72.8793805,
+    "name": "Kurla",
+    "ref": "CLA"
+  },
+  "VVH": {
+    "id": 620013256,
+    "lat": 19.0795422,
+    "lng": 72.8971169,
+    "name": "Vidyavihar",
+    "ref": "VVH"
+  },
+  "GC": {
+    "id": 4264539430,
+    "lat": 19.0856928,
+    "lng": 72.9083668,
+    "name": "Ghatkopar",
+    "ref": "GC"
+  },
+  "VK": {
+    "id": 4258411797,
+    "lat": 19.1114795,
+    "lng": 72.928021,
+    "name": "Vikhroli",
+    "ref": "VK"
+  },
+  "KJMG": {
+    "id": 619992025,
+    "lat": 19.1286526,
+    "lng": 72.9280394,
+    "name": "Kanjur Marg",
+    "ref": "KJRD"
+  },
+  "BND": {
+    "id": 3248305759,
+    "lat": 19.142757,
+    "lng": 72.9376543,
+    "name": "Bhandup",
+    "ref": "BND"
+  },
+  "NHU": {
+    "id": 2629791007,
+    "lat": 19.1546402,
+    "lng": 72.9466525,
+    "name": "Nahur",
+    "ref": "NHU"
+  },
+  "MLND": {
+    "id": 1643351703,
+    "lat": 19.1721366,
+    "lng": 72.9566971,
+    "name": "Mulund",
+    "ref": "MLND"
+  },
+  "TNA": {
+    "id": 246582717,
+    "lat": 19.186483,
+    "lng": 72.9757664,
+    "name": "Thane",
+    "ref": "TNA"
+  },
+  "KLVA": {
+    "id": 619119023,
+    "lat": 19.1952243,
+    "lng": 72.9963331,
+    "name": "Kalva",
+    "ref": "KLVA"
+  },
+  "MBQ": {
+    "id": 1369351423,
+    "lat": 19.1899425,
+    "lng": 73.0230752,
+    "name": "Mumbra",
+    "ref": "MBQ"
+  },
+  "DIVA": {
+    "id": 630743879,
+    "lat": 19.1887564,
+    "lng": 73.0414169,
+    "name": "Diva Junction",
+    "ref": "DIVA"
+  },
+  "KOPR": {
+    "id": 4548421106,
+    "lat": 19.212423,
+    "lng": 73.078865,
+    "name": "Kopar",
+    "ref": "KOPR"
+  },
+  "DI": {
+    "id": 4548420708,
+    "lat": 19.2180493,
+    "lng": 73.0861355,
+    "name": "Dombivli",
+    "ref": "DI"
+  },
+  "THK": {
+    "id": 2441333898,
+    "lat": 19.2262813,
+    "lng": 73.0980174,
+    "name": "Thakurli",
+    "ref": "THK"
+  },
+  "KY": {
+    "id": 4548442653,
+    "lat": 19.2358216,
+    "lng": 73.1308101,
+    "name": "Kalyan Junction",
+    "ref": "KYN"
+  },
+  "SHD": {
+    "id": 2143751910,
+    "lat": 19.2435838,
+    "lng": 73.1580746,
+    "name": "Shahad",
+    "ref": "SHAD"
+  },
+  "ABY": {
+    "id": 276561422,
+    "lat": 19.2682913,
+    "lng": 73.1722459,
+    "name": "Ambivli",
+    "ref": "ABY"
+  },
+  "TLA": {
+    "id": 276561622,
+    "lat": 19.2963827,
+    "lng": 73.2030656,
+    "name": "Titwala",
+    "ref": "TLA"
+  },
+  "KDV": {
+    "id": 276561755,
+    "lat": 19.356724,
+    "lng": 73.2190375,
+    "name": "Khadavli",
+    "ref": "KDV"
+  },
+  "VSD": {
+    "id": 823469932,
+    "lat": 19.4065089,
+    "lng": 73.2674683,
+    "name": "Vasind",
+    "ref": "VSD"
+  },
+  "ASO": {
+    "id": 823469588,
+    "lat": 19.4397472,
+    "lng": 73.3080116,
+    "name": "Asangaon",
+    "ref": "ASO"
+  },
+  "ATG": {
+    "id": 823469603,
+    "lat": 19.5035419,
+    "lng": 73.3282574,
+    "name": "Atgaon",
+    "ref": "ATG"
+  },
+  "TSI": {
+    "id": 3956337841,
+    "lat": 19.5503368,
+    "lng": 73.3522404,
+    "name": "Thansit",
+    "ref": "THS"
+  },
+  "KE": {
+    "id": 823469674,
+    "lat": 19.5802161,
+    "lng": 73.3938248,
+    "name": "Khardi",
+    "ref": "KE"
+  },
+  "OMB": {
+    "id": 3956215626,
+    "lat": 19.6283669,
+    "lng": 73.4229527,
+    "name": "Umbermali",
+    "ref": "OMB"
+  },
+  "KSRA": {
+    "id": 823469291,
+    "lat": 19.6482325,
+    "lng": 73.4735887,
+    "name": "Kasara",
+    "ref": "KSRA"
+  },
+  "VLDI": {
+    "id": 276562459,
+    "lat": 19.2284195,
+    "lng": 73.1491076,
+    "name": "Vithalwadi",
+    "ref": "VLDI"
+  },
+  "ULNR": {
+    "id": 5764394234,
+    "lat": 19.2178804,
+    "lng": 73.1630778,
+    "name": "Ulhasnagar",
+    "ref": "ULNR"
+  },
+  "ABH": {
+    "id": 276562803,
+    "lat": 19.2100605,
+    "lng": 73.1846877,
+    "name": "Ambarnath",
+    "ref": "ABH"
+  },
+  "BUD": {
+    "id": 276563224,
+    "lat": 19.1666237,
+    "lng": 73.2389064,
+    "name": "Badlapur",
+    "ref": "BUD"
+  },
+  "VGI": {
+    "id": 5764392819,
+    "lat": 19.0943323,
+    "lng": 73.3008946,
+    "name": "Vangani",
+    "ref": "VGI"
+  },
+  "SHLU": {
+    "id": 1078212032,
+    "lat": 19.063516,
+    "lng": 73.3179261,
+    "name": "Shelu",
+    "ref": "SHLU"
+  },
+  "NRL": {
+    "id": 658495933,
+    "lat": 19.0274308,
+    "lng": 73.3184369,
+    "name": "Neral Junction",
+    "ref": "NRL"
+  },
+  "BVS": {
+    "id": 1078211630,
+    "lat": 18.9705491,
+    "lng": 73.3314374,
+    "name": "Bhivpuri Road",
+    "ref": "BVS"
+  },
+  "KJT": {
+    "id": 632358105,
+    "lat": 18.9099653,
+    "lng": 73.3209629,
+    "name": "Karjat",
+    "ref": "KJT"
+  },
+  "PDI": {
+    "id": 678727741,
+    "lat": 18.884354,
+    "lng": 73.3208133,
+    "name": "Palasdhari",
+    "ref": "PDI"
+  },
+  "KLY": {
+    "id": 6589829332,
+    "lat": 18.8445449,
+    "lng": 73.3189117,
+    "name": "Kelavli",
+    "ref": "KLY"
+  },
+  "DLV": {
+    "id": 960296024,
+    "lat": 18.8331631,
+    "lng": 73.3203444,
+    "name": "Dolavli",
+    "ref": "DLV"
+  },
+  "LWJ": {
+    "id": 2629004879,
+    "lat": 18.809571,
+    "lng": 73.3351848,
+    "name": "Lowjee",
+    "ref": "LWJ"
+  },
+  "KHPL": {
+    "id": 968816750,
+    "lat": 18.788473,
+    "lng": 73.3460712,
+    "name": "Khopoli",
+    "ref": "KHPI"
+  },
+  "DKRD": {
+    "id": 2443092123,
+    "lat": 18.9674767,
+    "lng": 72.8445477,
+    "name": "Dockyard Road",
+    "ref": "DKRD"
+  },
+  "RRD": {
+    "id": 2443096202,
+    "lat": 18.9775506,
+    "lng": 72.8441011,
+    "name": "Reay Road",
+    "ref": "RRD"
+  },
+  "CTGN": {
+    "id": 700886403,
+    "lat": 18.9871866,
+    "lng": 72.8438965,
+    "name": "Cotton Green",
+    "ref": "CTGN"
+  },
+  "SVE": {
+    "id": 700886180,
+    "lat": 18.9987796,
+    "lng": 72.8544218,
+    "name": "Sewri",
+    "ref": "SVE"
+  },
+  "VDLR": {
+    "id": 1343435452,
+    "name": "Vadala Road",
+    "ref": "",
+    "lat": 19.0160774,
+    "lng": 72.8588493,
+    "way": true
+  },
+  "GTBN": {
+    "id": 4264841906,
+    "lat": 19.0380048,
+    "lng": 72.8643455,
+    "name": "Guru Tegh Bahadur Nagar",
+    "ref": "GTBN"
+  },
+  "CHF": {
+    "id": 2663219988,
+    "lat": 19.0517703,
+    "lng": 72.8690974,
+    "name": "Chuna Bhatti",
+    "ref": "CHF"
+  },
+  "TKNG": {
+    "id": 3530903066,
+    "lat": 19.0657855,
+    "lng": 72.8904702,
+    "name": "Tilak Nagar",
+    "ref": "TKNG"
+  },
+  "CMBR": {
+    "id": 2454571178,
+    "lat": 19.0626319,
+    "lng": 72.9011399,
+    "name": "Chembur",
+    "ref": "CMBR"
+  },
+  "GV": {
+    "id": 3205733664,
+    "lat": 19.0553688,
+    "lng": 72.9150702,
+    "name": "Govandi",
+    "ref": "GV"
+  },
+  "MNKD": {
+    "id": 2629720841,
+    "lat": 19.0482086,
+    "lng": 72.9317136,
+    "name": "Mankhurd",
+    "ref": "MNKD"
+  },
+  "VSH": {
+    "id": 151768155,
+    "name": "Vashi",
+    "ref": "VSH",
+    "lat": 19.0632722,
+    "lng": 72.9985369,
+    "way": true
+  },
+  "SNPD": {
+    "id": 151769149,
+    "name": "Sanpada",
+    "ref": "SNCR",
+    "lat": 19.0660123,
+    "lng": 73.0096295,
+    "way": true
+  },
+  "JNJ": {
+    "id": 642845770,
+    "name": "Juinagar",
+    "ref": "JNJ",
+    "lat": 19.0559875,
+    "lng": 73.0182099,
+    "way": true
+  },
+  "NEU": {
+    "id": 572630813,
+    "name": "Nerul",
+    "ref": "NEU",
+    "lat": 19.0335596,
+    "lng": 73.0181297,
+    "way": true
+  },
+  "SWDV": {
+    "id": 12189351683,
+    "lat": 19.0218192,
+    "lng": 73.0191588,
+    "name": "Seawoods",
+    "ref": "SWDV"
+  },
+  "BEPR": {
+    "id": 11335491946,
+    "lat": 19.0190075,
+    "lng": 73.0391304,
+    "name": "CBD Belapur",
+    "ref": "BEPR"
+  },
+  "KHAG": {
+    "id": 12189351682,
+    "lat": 19.0258415,
+    "lng": 73.0593001,
+    "name": "Kharghar",
+    "ref": "KHAG"
+  },
+  "MANR": {
+    "id": 1435294693,
+    "lat": 19.0164338,
+    "lng": 73.0806552,
+    "name": "Mansarovar",
+    "ref": "MANR"
+  },
+  "KNDS": {
+    "id": 1645802025,
+    "lat": 19.0073498,
+    "lng": 73.0952827,
+    "name": "Khandeshwar",
+    "ref": "KNDS"
+  },
+  "PNVL": {
+    "id": 2630075009,
+    "lat": 18.9894239,
+    "lng": 73.122695,
+    "name": "Panvel",
+    "ref": "PNVL"
+  },
+  "AIRL": {
+    "id": 655146730,
+    "name": "Airoli",
+    "ref": "AIRL",
+    "lat": 19.1585784,
+    "lng": 72.9994685,
+    "way": true
+  },
+  "RABE": {
+    "id": 655530295,
+    "name": "Rabale",
+    "ref": "RABE",
+    "lat": 19.1368622,
+    "lng": 73.0026897,
+    "way": true
+  },
+  "GNSL": {
+    "id": 655530297,
+    "name": "Ghansoli",
+    "ref": "GNSL",
+    "lat": 19.1164602,
+    "lng": 73.007026,
+    "way": true
+  },
+  "KPHN": {
+    "id": 655530301,
+    "name": "Koparkhairne",
+    "ref": "KPHN",
+    "lat": 19.103401,
+    "lng": 73.0113259,
+    "way": true
+  },
+  "TRB": {
+    "id": 655144828,
+    "name": "Turbhe",
+    "ref": "TUH",
+    "lat": 19.0761541,
+    "lng": 73.0176671,
+    "way": true
+  },
+  "CKHS": {
+    "id": 386483233,
+    "lat": 18.9737547,
+    "lng": 73.151941,
+    "name": "Chikhale",
+    "ref": "CKHS"
+  },
+  "MHPE": {
+    "id": 4769702080,
+    "lat": 18.9437607,
+    "lng": 73.1949958,
+    "name": "Mohope",
+    "ref": "MHPE"
+  },
+  "CHOK": {
+    "id": 960296252,
+    "lat": 18.9025964,
+    "lng": 73.24025,
+    "name": "Chowk",
+    "ref": "CHOK"
+  }
+}

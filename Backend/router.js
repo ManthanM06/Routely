@@ -1,3 +1,4 @@
+const {railLink} = require('./core/rail-links');
 const {RoadRouter, SpatialIndex} = require('./core/roads');
 const tariff = require('./core/tariffs');
 const pricing = require('./config/tariffs.mmr.2026.json');
@@ -75,8 +76,7 @@ class MMRMultiModalRouter {
 
         // Ensure both stations exist in our graph before drawing a line between them
         if (this.graph.has(currentHalt) && this.graph.has(nextHalt)) {
-          // We assume the cost (duration) for slow and fast trains is equal (4 mins per hop).
-          let edgeDuration = 4;
+          const link = railLink(currentHalt, nextHalt, train.train_type);
           
           // Add a track line pointing from currentHalt to nextHalt!
           this.graph.get(currentHalt).edges.push({
@@ -86,7 +86,8 @@ class MMRMultiModalRouter {
             train_name: train.train_name,        // Name of this train (e.g. CSMT - Kalyan Fast)
             train_type: train.train_type,        // "slow" or "fast"
             line: train.line,                    // e.g. "Central", "Western", "Harbour"
-            base_time_mins: edgeDuration,        // Time it takes to ride this hop in minutes
+            distance_km: link.km,
+            base_time_mins: link.seconds / 60,        // Time it takes to ride this hop in minutes
             financial_cost: 5                    // Standard cost weight used in Dijkstra search
           });
         }
@@ -179,7 +180,7 @@ class MMRMultiModalRouter {
   streetRoute(start, end, mode) {
     const route = this.roads.route(start,end,mode);
     if (!route && mode.startsWith('auto')) return this.streetRoute(start,end,'cab');
-    if (!route) throw new Error('No connected road path');
+    if (!route) throw new Error('No connected road path', { cause: 'NO_ROAD_PATH' });
     return route;
   }
 
@@ -207,6 +208,8 @@ class MMRMultiModalRouter {
         total_distance_km: streetLeg.distance_km,
         total_duration_mins: streetLeg.duration_mins,
         total_fare: fare,
+        total_fare_base: fare.base ?? fare,
+        total_fare_display: typeof fare === 'number' ? `₹${fare}` : `₹${fare.min} – ₹${fare.max}`,
         legs: [
           {
             type: 'street',
@@ -225,19 +228,25 @@ class MMRMultiModalRouter {
     // Rail Snapping Route (Origin -> Start Station -> Rail Path -> End Station -> Destination)
     // =========================================================================
     
-    // Step 1: Find the closest train stations!
-    const nearestStart = this.stationIndex.nearest(origin)[0];
-    const nearestEnd = this.stationIndex.nearest(destination)[0];
-    const startStationCode = this.stationIds[nearestStart.id];
-    const endStationCode = this.stationIds[nearestEnd.id];
-    const minStartDist = nearestStart.d / 1000;
-    const minEndDist = nearestEnd.d / 1000;
-
-    const startStation = this.stations[startStationCode];
-    const endStation = this.stations[endStationCode];
-
-    // Step 2: Run Dijkstra on the railway graph between snapped stations!
-    const railRoute = this.executeMultiCriteriaDijkstra(startStationCode, endStationCode, strategy);
+    // Try nearby stations in distance order, respecting road direction at each end.
+    const reachableStation = (point, inbound) => {
+      for (const {id, d} of this.stationIndex.nearest(point, 3)) {
+        const code = this.stationIds[id];
+        const station = this.stations[code];
+        const entrance = {...station.coordinates, station:true};
+        const [from, to] = inbound ? [point, entrance] : [entrance, point];
+        const preferred = this.getStreetMode(d / 1000, preferWalking, strategy);
+        const leg = this.roads.route(from, to, preferred)
+          ?? (preferred !== 'cab' && this.roads.route(from, to, 'cab'));
+        if (leg) return {code, station, leg};
+      }
+      return null;
+    };
+    const access = reachableStation(origin, true);
+    const exit = reachableStation(destination, false);
+    const railRoute = access && exit && access.code !== exit.code
+      ? this.executeMultiCriteriaDijkstra(access.code, exit.code, strategy)
+      : null;
 
     if (!railRoute) {
       // If we couldn't find a path on the trains, fall back to pure street driving!
@@ -248,6 +257,8 @@ class MMRMultiModalRouter {
         total_distance_km: streetLeg.distance_km,
         total_duration_mins: streetLeg.duration_mins,
         total_fare: fare,
+        total_fare_base: fare.base ?? fare,
+        total_fare_display: typeof fare === 'number' ? `₹${fare}` : `₹${fare.min} – ₹${fare.max}`,
         legs: [
           {
             type: 'street',
@@ -262,31 +273,15 @@ class MMRMultiModalRouter {
       };
     }
 
-    // Step 3: Fetch OSRM coordinates for the street legs on both ends!
-    
-    // Leg A: Origin -> Start Station
-    let modeA = this.getStreetMode(minStartDist, preferWalking, strategy);
-    const streetLegA = await this.streetRoute(origin, startStation.coordinates, modeA);
-    modeA = streetLegA.mode;
+    const {station: startStation, leg: streetLegA} = access;
+    const streetLegC = exit.leg;
+    const modeA = streetLegA.mode;
+    const modeC = streetLegC.mode;
     const fareA = this.calculateStreetFare(streetLegA.distance_km, streetLegA.duration_mins, modeA);
-
-    // Leg C: End Station -> Destination
-    let modeC = this.getStreetMode(minEndDist, preferWalking, strategy);
-    const streetLegC = await this.streetRoute(endStation.coordinates, destination, modeC);
-    modeC = streetLegC.mode;
     const fareC = this.calculateStreetFare(streetLegC.distance_km, streetLegC.duration_mins, modeC);
 
     // Step 4: Calculate Rail Ticket Fare!
-    // We compute the total straight distance traversed by train to index fare brackets.
-    let totalRailDistance = 0;
-    for (let i = 0; i < railRoute.stops.length - 1; i++) {
-      const s1 = this.stations[railRoute.stops[i]];
-      const s2 = this.stations[railRoute.stops[i+1]];
-      totalRailDistance += this.calculateHaversine(
-        s1.coordinates.lat, s1.coordinates.lng,
-        s2.coordinates.lat, s2.coordinates.lng
-      );
-    }
+    const totalRailDistance = railRoute.legs.reduce((sum, leg) => sum + leg.distance_km, 0);
     const railTicketPrice = this.calculateTrainFare(totalRailDistance);
 
     // Assemble the list of legs
@@ -605,15 +600,7 @@ class MMRMultiModalRouter {
         currentLeg.end_station = edge.to;
       }
 
-      // Calculate straight line distance for this hop
-      const s1 = this.stations[fromStation];
-      const s2 = this.stations[edge.to];
-      const hopDist = this.calculateHaversine(
-        s1.coordinates.lat, s1.coordinates.lng,
-        s2.coordinates.lat, s2.coordinates.lng
-      );
-
-      currentLeg.distance_km += hopDist;
+      currentLeg.distance_km += edge.distance_km;
       currentLeg.duration_mins += edge.base_time_mins;
     }
 

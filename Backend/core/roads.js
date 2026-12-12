@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const v8 = require('node:v8');
 const KDBush = require('kdbush').default;
 const profile=require('../config/road-profile.mmr.json');
+const TinyQueue = require('tinyqueue').default;
 const rad = Math.PI / 180;
 const flags = { walk:1, motor:2, autoBan:4, arterial:8, oneWay:16, sidewalk:32, stairs:64, flood:128 };
 function meters(a,b) {
@@ -57,70 +58,145 @@ class RoadRouter {
     this.graph=graph;
     if (!graph) { console.warn('Road binary absent: using offline geometric estimates'); return; }
     const points=[];
-    this.incoming=[];
+
     for(let i=0;i<graph.coords.length;i+=2) {
       points.push({lng:graph.coords[i],lat:graph.coords[i+1]});
-      this.incoming.push([]);
+
     }
     this.index=new SpatialIndex(points);
-    for(let u=0;u<points.length;u++)
-      for(let e=graph.headOffsets[u];e<graph.headOffsets[u+1];e++) this.incoming[graph.edgeTarget[e]].push([u,e]);
+    // Reverse CSR retains the original edge index for direction and mode checks.
+    const {headOffsets, edgeTarget} = graph;
+    const offsets = new Uint32Array(headOffsets.length);
+    const sources = new Uint32Array(edgeTarget.length);
+    const edges = new Uint32Array(edgeTarget.length);
+    for (const target of edgeTarget) offsets[target+1]++;
+    for (let i=1; i<offsets.length; i++) offsets[i] += offsets[i-1];
+    const cursor = offsets.slice();
+    for (let u=0; u<points.length; u++) {
+      for (let e=headOffsets[u]; e<headOffsets[u+1]; e++) {
+        const position = cursor[edgeTarget[e]]++;
+        sources[position] = u;
+        edges[position] = e;
+      }
+    }
+    this.incoming = {offsets, sources, edges};
+    this.walkNetwork = this.components('walk', edge => graph.edgeMetaBitmask[edge] & flags.walk);
+  }
+  forIncoming(id, visit) {
+    const {offsets, sources, edges} = this.incoming;
+    for (let i=offsets[id]; i<offsets[id+1]; i++) visit(sources[i], edges[i]);
   }
   static load(file) {
     return new RoadRouter(fs.existsSync(file) ? v8.deserialize(fs.readFileSync(file)) : null);
   }
+  // Label weak components once per access profile. Direction is enforced during A*.
+  components(profileKey, usable) {
+    this.componentCache ??= new Map();
+    if (this.componentCache.has(profileKey)) return this.componentCache.get(profileKey);
+    const {headOffsets, edgeTarget} = this.graph;
+    const labels = new Uint32Array(headOffsets.length-1);
+    const stack = [];
+    let largest = 0, size = 0;
+    for (let root = 0; root < labels.length; root++) {
+      if (labels[root]) continue;
+      let count = 0;
+      labels[root] = root + 1;
+      stack.push(root);
+      const visit = (id, edge) => {
+        if (labels[id] || !usable(edge)) return;
+        labels[id] = root + 1;
+        stack.push(id);
+      };
+      while (stack.length) {
+        const id = stack.pop();
+        count++;
+        for (let e = headOffsets[id]; e < headOffsets[id + 1]; e++) visit(edgeTarget[e], e);
+        this.forIncoming(id, visit);
+      }
+      if (count > size) {
+        size = count;
+        largest = root + 1;
+      }
+    }
+    const components = {labels, largest, size};
+    this.componentCache.set(profileKey, components);
+    return components;
+  }
+
+  snap(point, network, usable, inbound) {
+    const station = point.station === true;
+    const maxDistance = station ? 500 : 250;
+    const {labels, largest} = network;
+    const {headOffsets} = this.graph;
+    // Search within a bounded area even when an island contains many nearby vertices.
+    const radius = maxDistance / 100000;
+    let closest = null;
+    for (const id of this.index.index.range(point.lng-radius, point.lat-radius, point.lng+radius, point.lat+radius)) {
+      if (labels[id] !== largest) continue;
+      const d = meters(point, this.index.points[id]);
+      if (d > maxDistance || (closest && closest.d <= d)) continue;
+      let accessible = false;
+      if (inbound) this.forIncoming(id, (_,edge) => { accessible ||= usable(edge); });
+      else {
+        for (let edge = headOffsets[id]; edge < headOffsets[id+1]; edge++) {
+          if (usable(edge)) { accessible = true; break; }
+        }
+      }
+      if (!accessible && d < 1 && !station) return null;
+      if (accessible) closest = {id, d};
+    }
+    return closest;
+  }
+
+  stationSnap(point, inbound = false) {
+    return this.snap({...point, station:true}, this.walkNetwork, e => this.graph.edgeMetaBitmask[e] & flags.walk, inbound);
+  }
+
   route(start,end,mode,hour=12) {
     const walk=mode==='walk', auto=mode.startsWith('auto');
     if(auto && (south(start)||south(end))) return null;
     const speed=walk?profile.walkKmh:hour>=profile.am.start&&hour<profile.am.end?profile.am.kmh:hour>=profile.pm.start&&hour<profile.pm.end?profile.pm.kmh:profile.motorKmh;
     const result=(coords,d,w)=>({success:!!this.graph,isFallback:!this.graph,mode,
       geometry:{type:'LineString',coordinates:coords.map(p=>[p.lng,p.lat])},distance_km:d/1000,duration_mins:w*.06/speed});
+    if (start.lat === end.lat && start.lng === end.lng) return result([start,end], 0, 0);
     if(!this.graph) return result([start,end],meters(start,end),meters(start,end));
     const usable=e=>{
       const mask=this.graph.edgeMetaBitmask[e];
       return (mask & (walk?flags.walk:flags.motor)) && !(auto && mask & flags.autoBan);
     };
-    const snap=(p,inbound)=>{
-      for(const candidate of this.index.nearest(p,32)){
-        const id=candidate.id;
-        if(inbound){
-          if(this.incoming[id].some(([,e])=>usable(e))) return candidate;
-        }else{
-          for(let e=this.graph.headOffsets[id];e<this.graph.headOffsets[id+1];e++) if(usable(e)) return candidate;
-        }
-        // A wrong-way endpoint already on the graph must not teleport to the next junction.
-        if(candidate.d<1) break;
-      }
-      return null;
-    };
-    const a=snap(start,false), b=snap(end,true);
-    if(!a || !b) return null;
+    const network = this.components(walk ? 'walk' : auto ? 'auto' : 'cab', usable);
+    const a = this.snap(start, network, usable, false);
+    const b = this.snap(end, network, usable, true);
+    if (!a || !b) return null;
+    if (a.id === b.id) return result([start, this.index.points[a.id], end], a.d+b.d, a.d+b.d);
     const g=this.graph, pts=this.index.points;
-    const side=(id)=>({cost:new Map([[id,0]]),parent:new Map(),open:new Set([id])});
-    const sides=[side(a.id),side(b.id)];
-    let best=Infinity,meeting;
-    for (;;) {
-      let chosen,dir,bound=Infinity;
-      for (let s=0;s<2;s++) for(const u of sides[s].open) {
-        const estimate=sides[s].cost.get(u)+meters(pts[u],pts[s?a.id:b.id])*.999;
-        if(estimate<bound){bound=estimate;chosen=u;dir=s;}
-      }
-      if(chosen===undefined || bound>=best) break;
-      const here=sides[dir], other=sides[1-dir];
-      here.open.delete(chosen);
+    const queue = new TinyQueue([], (x, y) => x.bound - y.bound);
+    const side = (id, dir, target) => {
+      queue.push({id, dir, cost: 0, bound: 0});
+      return {cost: new Map([[id, 0]]), parent: new Map(), target};
+    };
+    const sides = [side(a.id, 0, b.id), side(b.id, 1, a.id)];
+    let best = Infinity, meeting;
+    while (queue.length) {
+      const {id: chosen, dir, cost: current, bound} = queue.pop();
+      if (bound >= best) break;
+      const here = sides[dir], other = sides[1-dir];
+      if (current !== here.cost.get(chosen)) continue;
       const relax=(v,e)=>{
         const mask=g.edgeMetaBitmask[e];
         if(!(mask & (walk?flags.walk:flags.motor)) || (auto && mask & flags.autoBan)) return;
         const cost=here.cost.get(chosen)+g.edgeDistMeters[e]*(walk?1:g.dynamicWeight[e]);
         if(cost >= (here.cost.get(v)??Infinity)) return;
-        here.cost.set(v,cost); here.parent.set(v,[chosen,e]); here.open.add(v);
+        here.cost.set(v,cost); here.parent.set(v,[chosen,e]); queue.push({
+          id: v, dir, cost, bound: cost + meters(pts[v], pts[here.target]) * .999
+        });
         const joined=cost+(other.cost.get(v)??Infinity);
         if(joined<best){best=joined;meeting=v;}
       };
-      if(dir) for(const [v,e] of this.incoming[chosen]) relax(v,e);
+      if(dir) this.forIncoming(chosen, relax);
       else for(let e=g.headOffsets[chosen];e<g.headOffsets[chosen+1];e++) relax(g.edgeTarget[e],e);
     }
-    if(a.id===b.id){best=0;meeting=a.id;}
+
     if(meeting===undefined) return null;
     let distance=a.d+b.d, sidewalkMeters=0;
     const paths=sides.map(side=>{

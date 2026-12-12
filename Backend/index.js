@@ -1,3 +1,7 @@
+if (require.main === module) {
+  const localEnv = require("node:path").join(__dirname, ".env.local");
+  if (require("node:fs").existsSync(localEnv)) process.loadEnvFile(localEnv);
+}
 const express = require('express');
 const app = express();
 
@@ -34,11 +38,26 @@ app.get(["/api/stations","/api/v1/stations"], (req, res) => {
   res.json(stations);
 });
 
+// Keep branch geometry in train order, including shared interchange stations.
+const corridors = new Map();
+for (const train of trains) {
+  if (train.train_type !== 'slow') continue;
+  const stops = train.stations_halted.filter(id => stations[id]);
+  const key = [train.line, ...stops.slice().sort()].join('/');
+  corridors.set(key, { line: train.line, stops });
+}
+app.get('/api/corridors', (_, res) => res.json([...corridors.values()]));
+
+function validPoint(point) {
+  return Number.isFinite(point?.lat) && Math.abs(point.lat) <= 90 &&
+    Number.isFinite(point.lng) && Math.abs(point.lng) <= 180;
+}
+
 // POST /api/route - Computes the optimal multi-modal route
 app.post(["/api/route","/api/v1/route"], async (req, res) => {
-  const { origin, destination, strategy, preferWalking } = req.body;
+  const { origin, destination, strategy, preferWalking } = req.body ?? {};
 
-  if (!origin || !origin.lat || !origin.lng || !destination || !destination.lat || !destination.lng) {
+  if (!validPoint(origin) || !validPoint(destination)) {
     return res.status(400).json({ error: "Origin and Destination coordinates (lat and lng) are required." });
   }
 
@@ -46,6 +65,9 @@ app.post(["/api/route","/api/v1/route"], async (req, res) => {
     const routeResult = await router.computeOptimalRoute(origin, destination, strategy, preferWalking);
     res.json(routeResult);
   } catch (error) {
+    if (error.cause === 'NO_ROAD_PATH') {
+      return res.status(422).json({error: 'No connected road path. Move the pins to nearby streets or select station names.'});
+    }
     console.error("Routing calculation failed:", error);
     res.status(500).json({ error: "Internal server routing failure: " + error.message });
   }
